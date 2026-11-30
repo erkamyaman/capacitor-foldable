@@ -17,6 +17,7 @@ protocol FoldProvider {
     var isFoldable: Bool { get }
     var supportsTabletop: Bool { get }
     func fold(in view: UIView?) -> NativeFold?
+    func regions(in view: UIView?) -> [ReservedRegion]
     func hingeAngle() -> Double?
     func hingeStatus() -> String?
     func observe(_ view: UIView, onChange: @escaping () -> Void)
@@ -28,6 +29,10 @@ struct UnsupportedFoldProvider: FoldProvider {
 
     func fold(in view: UIView?) -> NativeFold? {
         return nil
+    }
+
+    func regions(in view: UIView?) -> [ReservedRegion] {
+        return []
     }
 
     func hingeStatus() -> String? {
@@ -110,7 +115,7 @@ struct UnsupportedFoldProvider: FoldProvider {
     }
 
     public func getReservedRegions(in view: UIView? = nil) -> [String: Any] {
-        let regions = provider.fold(in: view)?.regions ?? []
+        let regions = provider.regions(in: view)
         return [
             "regions": regions.map { region in
                 [

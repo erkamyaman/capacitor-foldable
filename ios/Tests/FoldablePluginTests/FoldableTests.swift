@@ -12,6 +12,10 @@ private final class FakeFoldProvider: FoldProvider {
         return reportedFold
     }
 
+    func regions(in view: UIView?) -> [ReservedRegion] {
+        return reportedFold?.regions ?? []
+    }
+
     func hingeStatus() -> String? {
         return nil
     }

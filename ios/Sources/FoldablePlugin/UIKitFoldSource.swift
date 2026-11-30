@@ -10,9 +10,9 @@ final class UIKitFoldSource: @preconcurrency FoldSource {
 
     nonisolated init() {}
 
-    var hasFold: Bool {
+    func hasFold(in view: UIView?) -> Bool {
         if let status = hinge?.status, status != .unknown { return true }
-        guard let view = view else { return false }
+        guard let view = view ?? self.view else { return false }
         return !view.reservedRegions(kind: .division, options: .includeInactive).isEmpty
     }
 

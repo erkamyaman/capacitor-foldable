@@ -8,6 +8,10 @@ private final class FakeFoldSource: FoldSource {
     var hingeAngle: Double?
     var regions: [ReservedRegion] = []
 
+    func hasFold(in view: UIView?) -> Bool {
+        return hasFold
+    }
+
     func reservedRegions(in view: UIView) -> [ReservedRegion] {
         return regions
     }
@@ -219,5 +223,26 @@ class ReservedRegionFoldProviderTests: XCTestCase {
         watcher.updateConstraints()
 
         wait(for: [changed], timeout: 1)
+    }
+
+    func testKnownFoldableModelReportsRegionsBeforeTheFirstHingeUpdate() {
+        let source = FakeFoldSource()
+        source.hasFold = false
+        source.regions = [ReservedRegion(kind: .occlusion, frame: CGRect(x: 867, y: 0, width: 84, height: 124), isActive: true)]
+        let implementation = Foldable(provider: ReservedRegionFoldProvider(source: source, model: "iPhone19,4"))
+
+        let regions = implementation.getReservedRegions(in: view)["regions"] as? [[String: Any]]
+
+        XCTAssertEqual(regions?.count, 1)
+        XCTAssertEqual(regions?.first?["kind"] as? String, "occlusion")
+    }
+
+    func testOtherModelsReportNoRegionsWithoutAFold() {
+        let source = FakeFoldSource()
+        source.hasFold = false
+        source.regions = [ReservedRegion(kind: .occlusion, frame: CGRect(x: 0, y: 0, width: 120, height: 37), isActive: true)]
+        let implementation = Foldable(provider: ReservedRegionFoldProvider(source: source, model: "iPhone18,1"))
+
+        XCTAssertEqual((implementation.getReservedRegions(in: view)["regions"] as? [Any])?.count, 0)
     }
 }

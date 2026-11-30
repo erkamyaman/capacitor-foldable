@@ -23,10 +23,10 @@ final class RuntimeFoldSource: @preconcurrency FoldSource {
         occlusionKind = kindClass.flatMap { RuntimeFoldSource.kind($0, "occlusionRegionKind") }
     }
 
-    var hasFold: Bool {
+    func hasFold(in view: UIView?) -> Bool {
         guard available else { return false }
         if let status = status, status != 0 { return true }
-        guard let view = view else { return false }
+        guard let view = view ?? self.view else { return false }
         return !regions(kind: divisionKind, in: view).isEmpty
     }
 

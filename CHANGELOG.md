@@ -1,5 +1,15 @@
 # Changelog
 
+## 8.5.5 (2026-11-30)
+
+- **iOS: `getReservedRegions()` and `getFoldState()` no longer get stuck on an empty fold while iOS reports one.** The plugin decided whether the device had a fold from the view it set up at launch. If that setup missed the view, every call read as a phone without a fold until the app restarted. It now checks the view on each call, and sets itself up on the first call if launch missed it. Thanks @craigstanton for the report (#33).
+- iOS: on iPhone Duo, `getReservedRegions()` always returns what iOS reports, including the camera regions when there is no fold. Other iPhones still return none.
+
+## 8.5.4 (2026-11-23)
+
+- Docs: the README and docs now show Ionic tabs on iPhone Duo before and after the plugin in a real mail app, open and closed.
+- No code changes.
+
 ## 8.5.3 (2026-11-17)
 
 - **New agent skill: `iphone-duo-capacitor-optimized`.** It audits a Capacitor or Ionic app against what Apple calls [optimized for iPhone Duo](https://developer.apple.com/iphone-duo/prepare/): the iOS 27.1 SDK locally and in CI, layout that survives resizing, bars on the vertical edge, and every pose in the simulator. Fixes go through the `capacitor-foldable` skill. Ships in the package under `skills/`, or `npx skills add erkamyaman/iphone-duo-capacitor-skills@iphone-duo-capacitor-optimized`.
