@@ -1,5 +1,11 @@
 # Changelog
 
+## 9.0.1 (2026-11-30)
+
+- Docs: the README on npm now shows the sponsors section, and Capacitor 8 apps install 8.x with `npm install @erkamyaman/capacitor-foldable@latest-8`.
+- Android: builds with Gradle 9.9.3 and the Android Gradle Plugin 9.5.3 (#34).
+- No code changes.
+
 ## 9.0.0 (2026-11-30)
 
 - **Capacitor 9.** This release targets Capacitor 9.0.0 and is now `latest` on npm. Built and tested against 9.0.0 on web, Android and iOS, and checked in the iPhone Duo simulator open, half open, closed and in portrait.
