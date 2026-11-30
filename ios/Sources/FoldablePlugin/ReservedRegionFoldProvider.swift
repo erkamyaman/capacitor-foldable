@@ -19,7 +19,7 @@ enum HingeStatus {
 }
 
 protocol FoldSource {
-    var hasFold: Bool { get }
+    func hasFold(in view: UIView?) -> Bool
     var hingeStatus: HingeStatus? { get }
     var hingeAngle: Double? { get }
     func reservedRegions(in view: UIView) -> [ReservedRegion]
@@ -39,16 +39,21 @@ struct ReservedRegionFoldProvider: FoldProvider {
     let source: FoldSource
     var model = deviceModel()
 
-    var isFoldable: Bool { foldableModels.contains(model) || source.hasFold }
+    var isFoldable: Bool { foldableModels.contains(model) || source.hasFold(in: nil) }
     var supportsTabletop: Bool { isFoldable }
 
     func fold(in view: UIView?) -> NativeFold? {
-        guard source.hasFold, let view = view else { return nil }
+        guard let view = view, source.hasFold(in: view) else { return nil }
         return nativeFoldOf(
             regions: source.reservedRegions(in: view),
             hingeStatus: source.hingeStatus,
             hingeAngle: source.hingeAngle
         )
+    }
+
+    func regions(in view: UIView?) -> [ReservedRegion] {
+        guard let view = view, foldableModels.contains(model) || source.hasFold(in: view) else { return [] }
+        return source.reservedRegions(in: view)
     }
 
     func hingeAngle() -> Double? {

@@ -36,6 +36,7 @@ public class FoldablePlugin: CAPPlugin, CAPBridgedPlugin {
     private var barPlacementNeedsResend = false
     private var layoutWorkItems: [DispatchWorkItem] = []
     private var orientationObserver: NSObjectProtocol?
+    private var isObserving = false
 
     @objc override public func load() {
         DispatchQueue.main.async { [weak self] in
@@ -53,6 +54,7 @@ public class FoldablePlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func isDeviceFoldable(_ call: CAPPluginCall) {
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
+            self.observeChanges()
             call.resolve([
                 "foldable": self.implementation.isDeviceFoldable(),
                 "supportsTabletop": self.implementation.supportsTabletop()
@@ -63,6 +65,7 @@ public class FoldablePlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func getFoldState(_ call: CAPPluginCall) {
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
+            self.observeChanges()
             call.resolve(self.currentFoldState())
         }
     }
@@ -82,6 +85,7 @@ public class FoldablePlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func getReservedRegions(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
+            self.observeChanges()
             call.resolve(self.implementation.getReservedRegions(in: self.bridge?.viewController?.view))
         }
     }
@@ -89,6 +93,7 @@ public class FoldablePlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func getHingeAngle(_ call: CAPPluginCall) {
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
+            self.observeChanges()
             call.resolve(self.implementation.getHingeAngle())
         }
     }
@@ -107,6 +112,7 @@ public class FoldablePlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func getBarPlacement(_ call: CAPPluginCall) {
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
+            self.observeChanges()
             let placement = self.currentBarPlacement()
             if let last = self.lastBarPlacement, !(last as NSDictionary).isEqual(to: placement) {
                 self.barPlacementNeedsResend = true
@@ -161,7 +167,8 @@ public class FoldablePlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     private func observeChanges() {
-        guard let view = bridge?.viewController?.view else { return }
+        guard !isObserving, let view = bridge?.viewController?.view else { return }
+        isObserving = true
 
         lastFoldState = currentFoldState()
         lastBarPlacement = currentBarPlacement()
