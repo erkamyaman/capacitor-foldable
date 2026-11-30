@@ -30,6 +30,7 @@ jobs:
           fi
           case "$version" in
             7.*) echo "name=latest-7" >> "$GITHUB_OUTPUT" ;;
+            8.*) echo "name=latest-8" >> "$GITHUB_OUTPUT" ;;
             *) echo "name=latest" >> "$GITHUB_OUTPUT" ;;
           esac
 
