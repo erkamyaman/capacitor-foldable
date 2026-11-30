@@ -8,7 +8,7 @@ On iPhone Duo the system moves native toolbars and tab bars to the side of the d
 import '@erkamyaman/capacitor-foldable/ionic-tabs.css';
 ```
 
-That turns `ion-tabs` into a side pill exactly where native bars go, and only where the system actually puts bars there. It keys on the `vertical-bars-leading` and `vertical-bars-trailing` classes, which `installFoldablePolyfill()` sets, so the stylesheet does nothing on its own. There is also `ionic-tabs-ios26.css`, which gives the horizontal bar iOS 26's floating look on every iPhone.
+That turns `ion-tabs` into a side pill exactly where native bars go, and only where the system actually puts bars there. It keys on the `vertical-bars-leading` and `vertical-bars-trailing` classes, which `installFoldablePolyfill()` sets, so the stylesheet does nothing on its own, apart from one deliberately unscoped rule that hides `ion-tab-bar` while `foldable-keyboard-open` is set and keeps a tab bar marked `hidden` hidden. There is also `ionic-tabs-ios26.css`, which gives the horizontal bar iOS 26's floating look on every iPhone.
 
 **Angular cannot import CSS from TypeScript.** That is TypeScript's error rather than Angular's: a side-effect import of a `.css` file has no type declarations, which TypeScript 6 reports as TS2882 (`noUncheckedSideEffectImports` is on by default there) and older versions as TS2307. Angular's `styles` array in `angular.json` is the other normal route. Put it in `src/global.scss` instead, and **as the first rule in the file**, because Sass rejects `@use` after any other rule, including the `@import` lines a stock Ionic `global.scss` starts with:
 
@@ -46,6 +46,8 @@ iPhone Duo sends a keyboard event when the device folds. Ionic's keyboard contro
 ```typescript
 await installFoldablePolyfill({ ionicKeyboard: true });
 ```
+
+Call it once at startup with every option you want. If the app already installed the polyfill without the option, a later call that asks for `ionicKeyboard` still takes the keyboard over, once.
 
 It swallows Capacitor's raw keyboard events in the capture phase and puts a `foldable-keyboard-open` class on `<html>` only when something is genuinely focused. That class does nothing on its own: `ionic-tabs.css` carries the rule that hides the bar while the keyboard is up, so take both or neither. The `ios26` stylesheet does not carry that rule. Off by default, since it takes over those events.
 

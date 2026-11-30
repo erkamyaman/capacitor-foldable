@@ -95,9 +95,19 @@ const showDevice = async () => {
   setBadge(foldable ? `foldable · ${angle === null ? 'no sensor' : `${Math.round(angle)}°`}` : 'no hinge');
 };
 
-await installFoldablePolyfill({ ionicKeyboard: true });
-await Foldable.addListener('hingeAngleChange', ({ angle }) => {
-  setBadge(`foldable · ${Math.round(angle)}°`);
-});
-await showDevice();
+const attempt = async (label, step) => {
+  try {
+    await step();
+  } catch (err) {
+    console.error(`[foldable] ${label} rejected:`, err?.message ?? err);
+  }
+};
+
+await attempt('installFoldablePolyfill()', () => installFoldablePolyfill({ ionicKeyboard: true }));
+await attempt('addListener()', () =>
+  Foldable.addListener('hingeAngleChange', ({ angle }) => {
+    setBadge(`foldable · ${Math.round(angle)}°`);
+  }),
+);
+await attempt('showDevice()', showDevice);
 route();

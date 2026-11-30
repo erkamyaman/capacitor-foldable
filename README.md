@@ -39,7 +39,7 @@ npx cap sync
 | v8.x      | v8.x   | `npm install @erkamyaman/capacitor-foldable@latest-8` | Size classes, plus iPhone Duo on Capacitor 8.5+ and iOS 27.1, built with any Xcode |
 | v7.x      | v7.x   | `npm install @erkamyaman/capacitor-foldable@latest-7` | Size classes only |
 
-Android works on API 24+ with any foldable Jetpack WindowManager supports. The web build is a stub that reports `flat`.
+Android works on API 26+ and iOS on 16+, with any foldable Jetpack WindowManager supports. The web build is a stub that reports `flat`.
 
 ## Usage
 
@@ -53,7 +53,7 @@ Foldable.addListener('foldStateChange', ({ posture }) => {
 });
 ```
 
-Prefer CSS? `installFoldablePolyfill()` fills in the Device Posture and Viewport Segments APIs that Capacitor's web views turn off, and sets `--fold-*` variables and classes on `<html>`. Using `ion-tabs`? `import '@erkamyaman/capacitor-foldable/ionic-tabs.css'`.
+Prefer CSS? Call `installFoldablePolyfill()` once at startup, with every option you want. It fills in the Device Posture and Viewport Segments APIs that Capacitor's web views turn off, and sets `--fold-*` variables and classes on `<html>`. Using `ion-tabs`? `import '@erkamyaman/capacitor-foldable/ionic-tabs.css'`.
 
 **Everything else is in the [documentation](https://erkamyaman.github.io/capacitor-foldable/).**
 

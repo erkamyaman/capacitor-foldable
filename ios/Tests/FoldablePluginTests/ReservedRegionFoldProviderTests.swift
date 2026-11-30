@@ -237,6 +237,18 @@ class ReservedRegionFoldProviderTests: XCTestCase {
         XCTAssertEqual(regions?.first?["kind"] as? String, "occlusion")
     }
 
+    func testKnownFoldableModelReportsCameraBoundsBeforeTheFirstHingeUpdate() {
+        let source = FakeFoldSource()
+        source.hasFold = false
+        source.regions = [ReservedRegion(kind: .occlusion, frame: CGRect(x: 867, y: 0, width: 84, height: 124), isActive: true)]
+        let implementation = Foldable(provider: ReservedRegionFoldProvider(source: source, model: "iPhone19,4"))
+
+        XCTAssertEqual(
+            implementation.getFoldState(in: view)["cameraBounds"] as? [[String: Int]],
+            [["x": 867, "y": 0, "width": 84, "height": 124]]
+        )
+    }
+
     func testOtherModelsReportNoRegionsWithoutAFold() {
         let source = FakeFoldSource()
         source.hasFold = false

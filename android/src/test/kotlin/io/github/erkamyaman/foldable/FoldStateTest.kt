@@ -108,4 +108,12 @@ class FoldStateTest {
         assertEquals("flat", result.state)
         assertEquals(listOf(FoldBounds(250, -50, 40, 40)), result.cameraBounds)
     }
+
+    @Test
+    fun theSameLayoutProducesAnEqualState() {
+        val first = foldStateOf(fold(1000, 0, 1020, 2000), density = 2f, offsetX = 0, offsetY = 0, cutouts = listOf(rect(0, 0, 40, 40)))
+        val second = foldStateOf(fold(1000, 0, 1020, 2000), density = 2f, offsetX = 0, offsetY = 0, cutouts = listOf(rect(0, 0, 40, 40)))
+        assertEquals(first, second)
+        assertEquals(DisplayModeStatuses("available", "unsupported"), DisplayModeStatuses("available", "unsupported"))
+    }
 }

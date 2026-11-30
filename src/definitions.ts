@@ -326,8 +326,9 @@ export interface FoldablePlugin {
 
   /**
    * Move the app to the outer display. Android asks the user to confirm first,
-   * and the promise resolves once the app has moved. Rejects when rear display
-   * mode is not `'available'`. Only on Android.
+   * and the promise resolves once the app has moved. Resolves at once when
+   * rear display mode is already `'active'`, and rejects when it is not
+   * `'available'`. Only on Android.
    *
    * @since 7.0.0
    */
@@ -369,8 +370,10 @@ export interface FoldablePlugin {
 
   /**
    * Listen for hinge angle changes. On Android the hinge sensor only runs while
-   * at least one of these listeners is registered. On iOS it fires on iPhone
-   * Duo (iOS 27.1 or later). Never fires on web.
+   * at least one `hingeAngleChange` or `foldingChange` listener is registered,
+   * and `installFoldablePolyfill()` registers a `foldingChange` listener, so
+   * with the polyfill installed it runs for as long as the app is started. On
+   * iOS it fires on iPhone Duo (iOS 27.1 or later). Never fires on web.
    *
    * @since 7.0.0
    */

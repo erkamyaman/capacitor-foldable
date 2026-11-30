@@ -3,7 +3,7 @@ package com.getcapacitor.android
 import android.content.Context
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -21,6 +21,6 @@ class ExampleInstrumentedTest {
         // Context of the app under test.
         val appContext: Context = InstrumentationRegistry.getInstrumentation().targetContext
 
-        assertEquals("com.getcapacitor.android", appContext.packageName)
+        assertTrue(appContext.packageName.startsWith("io.github.erkamyaman.foldable"))
     }
 }

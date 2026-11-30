@@ -6,7 +6,7 @@ metadata:
   author: erkamyaman
   version: '0.1'
   status: beta
-  checked: 2026-09, against Xcode 27.1, Capacitor 8.5, Play target API 36
+  checked: 2026-11, against Xcode 27.1, Capacitor 9.0, plugin 9.0.1, Play target API 36
 ---
 
 # Capacitor Foldable
@@ -17,16 +17,23 @@ This skill is new. Everything in it was checked against the plugin source and me
 
 ## Install
 
+Check the app's Capacitor major (`npm ls @capacitor/core`) and install the plugin line that matches it:
+
+| Capacitor | Install |
+| --- | --- |
+| 9 | `npm install @erkamyaman/capacitor-foldable` |
+| 8 | `npm install @erkamyaman/capacitor-foldable@latest-8` |
+| 7 | `npm install @erkamyaman/capacitor-foldable@latest-7` |
+
 ```bash
-npm install @erkamyaman/capacitor-foldable
 npx cap sync
 ```
 
-Capacitor 8 uses the current major. **If you are on Capacitor 7 and building with Xcode 27, upgrade to 8.5 or later before anything else**: those apps crash at launch, because iOS 27 needs the scene lifecycle that only 8.5 adopted, and a crash on launch is an automatic App Review rejection. Capacitor 7 apps can install `@erkamyaman/capacitor-foldable@7` and build with Xcode 26, which reports the fold on Android and size classes everywhere but has no iPhone Duo support. That route closes when Apple requires the iOS 27 SDK in April 2027. The 7.x line also predates the `--fold-*` variables (8.1.0) and the Ionic tab stylesheets, so the CSS below needs Capacitor 8.
+The current major is Capacitor 9, and plugin 9 needs iOS 16 and Android minSdk 26. **If you are on Capacitor 7 and building with Xcode 27, upgrade to 8.5 or later before anything else**: those apps crash at launch, because iOS 27 needs the scene lifecycle that only 8.5 adopted, and a crash on launch is an automatic App Review rejection. Capacitor 7 apps can install `@erkamyaman/capacitor-foldable@latest-7` and build with Xcode 26, which reports the fold on Android and size classes everywhere but has no iPhone Duo support. That route closes when Apple requires the iOS 27 SDK in April 2027. The 7.x line also predates the `--fold-*` variables (8.1.0) and the Ionic tab stylesheets, so the CSS below needs Capacitor 8 or later.
 
 ## Start here: CSS before JavaScript
 
-Install the polyfill once at startup, then lay out with CSS. Most foldable work needs no JavaScript at all.
+Install the polyfill once at startup, with every option you want, then lay out with CSS. A later call that asks for an option such as `ionicKeyboard` still takes effect, and a failed install can be retried. Most foldable work needs no JavaScript at all.
 
 ```typescript
 import { Foldable, installFoldablePolyfill } from '@erkamyaman/capacitor-foldable';

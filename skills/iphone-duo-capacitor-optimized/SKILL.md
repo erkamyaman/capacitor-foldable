@@ -6,7 +6,7 @@ metadata:
   author: erkamyaman
   version: '0.1'
   status: beta
-  checked: 2026-11, against developer.apple.com/iphone-duo/prepare, Xcode 27.1, Capacitor 8.6, plugin 8.5.2
+  checked: 2026-11, against developer.apple.com/iphone-duo/prepare, Xcode 27.1, Capacitor 9.0, plugin 9.0.1
 ---
 
 # iPhone Duo optimized, for Capacitor apps

@@ -30,7 +30,12 @@
 body {
   margin: 0;
   min-height: 100dvh;
-  font: 15px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font:
+    15px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
   color: var(--ink);
   background: var(--ground);
   touch-action: manipulation;
@@ -80,8 +85,8 @@ button.ghost {
 }
 
 main {
-  padding: calc(env(safe-area-inset-top) + 14px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 14px)
-    calc(env(safe-area-inset-left) + 14px);
+  padding: calc(env(safe-area-inset-top) + 14px) calc(env(safe-area-inset-right) + 14px)
+    calc(env(safe-area-inset-bottom) + 14px) calc(env(safe-area-inset-left) + 14px);
 }
 
 html:not(.fold-vertical) body:not(.demo-open) #demo,

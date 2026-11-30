@@ -7,7 +7,7 @@ import UIKit
 /// `Main.storyboard` to use it.
 @objc(FoldableBridgeViewController)
 public class FoldableBridgeViewController: CAPBridgeViewController {
-    /// `nil` leaves the system default in place.
+    /// `true` keeps bars horizontal, `false` leaves the system default in place.
     static var verticalBarsDisabled = false
 
     static weak var current: FoldableBridgeViewController?
@@ -34,8 +34,9 @@ public class FoldableBridgeViewController: CAPBridgeViewController {
         #if canImport(UIKit, _underlyingVersion: 9127.0.85) && !targetEnvironment(macCatalyst)
         if #available(iOS 27.1, *) {
             controller.setNeedsUpdateOfVerticalBarConfiguration()
+            return true
         }
         #endif
-        return true
+        return false
     }
 }

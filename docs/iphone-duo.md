@@ -1,18 +1,18 @@
 ---
-description: "How Capacitor Foldable supports iPhone Duo on iOS 27.1: fold state, hinge angle, bar placement, what each pose reports, and the Xcode requirements."
+description: "How Capacitor Foldable supports iPhone Duo on iOS 27.1: fold state, hinge angle, bar placement, what each pose reports, and how the Xcode you build with changes the window."
 ---
 
 # iPhone Duo support for Capacitor apps
 
-iPhone Duo support for Capacitor apps uses the iOS 27.1 APIs. It turns on when the app uses Capacitor 8.5 or later, is built with Xcode 27.1 or later and runs on iOS 27.1 or later. Apps built with an older Xcode keep working and report no fold. Capacitor 7 apps must stay on Xcode 26: iOS 27 requires the scene lifecycle, which only Capacitor 8.5 and later adopt, so a Capacitor 7 app built with Xcode 27 crashes at launch.
+iPhone Duo support for Capacitor apps uses the iOS 27.1 APIs. The fold is reported when the app uses Capacitor 8.5 or later and runs on iOS 27.1 or later, whichever Xcode builds it: against the 27.1 SDK the plugin uses the typed APIs, and against an older one it reaches the same APIs through the Objective-C runtime. The SDK you build with decides how much of the display the app gets, see [below](#how-much-of-the-screen-your-app-gets). Capacitor 7 apps must stay on Xcode 26: iOS 27 requires the scene lifecycle, which only Capacitor 8.5 and later adopt, so a Capacitor 7 app built with Xcode 27 crashes at launch.
 
 Apple says apps submitted from April 2027 must include iPhone Duo screenshots, so fold support shows up on your product page. See [Store review](store-review.md).
 
 - `getFoldState()` and `window.viewport.segments` come from the fold's reserved region. The fold is a 40-point band in the middle of the inner display: split around it while half-open, one segment while fully open.
-- Half-open and fully open follow the hinge status, so `foldStateChange` fires as soon as the hinge moves.
+- Half-open and fully open follow the hinge angle whenever it is known: 20 to 160 degrees is half-open, and below 20 the fold is dropped. The hinge status is only the fallback when there is no angle, so `foldStateChange` fires as soon as the hinge moves.
 - `getHingeAngle()` and `hingeAngleChange` come from the hinge. UIKit reports the angle in radians, and the plugin converts it to degrees to match Android: 0 closed, 180 fully open.
-- `activeDisplay` (inner or outer) comes from the hinge status, and `cameraBounds` from the camera reserved regions.
-- **Bar placement.** On iPhone Duo, native tab bars and toolbars move to the side of the display, but HTML tab bars stay where they are. `getBarPlacement()` reports `{ verticalBarEdge: 'leading' | 'trailing' | null, inset: number }`, with a `barPlacementChange` event and a `vertical-bars-leading` / `vertical-bars-trailing` class on `<html>`, so your tab bar can move to the side too. It reports `null` on Android. For layout that depends on both placement and reserved regions, `layoutChange` fires once after a fold or rotation settles.
+- `activeDisplay` (inner or outer) is `inner` while the system reports a fold region and the angle is not below 20 degrees, and `outer` otherwise. It is only reported when the system gives a hinge status. `cameraBounds` lists every active occlusion region, which includes the strip for the vertical status bar as well as a camera in use.
+- **Bar placement.** On iPhone Duo, native tab bars and toolbars move to the side of the display, but HTML tab bars stay where they are. `getBarPlacement()` reports `{ verticalBarEdge: 'leading' | 'trailing' | null, inset: number }`, with a `barPlacementChange` event and a `vertical-bars-leading` / `vertical-bars-trailing` class on `<html>`, so your tab bar can move to the side too. It reports `null` on Android. For layout that depends on both placement and reserved regions, `layoutChange` fires after a fold or rotation settles, and can fire more than once for one fold while placement settles, so treat each event as the latest layout.
 
 ## What the plugin reports
 
@@ -53,7 +53,7 @@ When iPhone Duo moves bars to the side, the status bar turns vertical too, and t
    }
    ```
 
-   On Capacitor 8, set it in `ios/App/App/SceneDelegate.swift` with `window?.rootViewController = FoldableBridgeViewController()`. Older apps create the controller in `Main.storyboard` instead. There, set the class to `FoldableBridgeViewController` with module `FoldablePlugin`. After `npx cap migrate` to Capacitor 9, remove that window setup from `SceneDelegate.swift`, because the SwiftUI app now owns the window.
+   On Capacitor 8, set it in `ios/App/App/SceneDelegate.swift` with `window?.rootViewController = FoldableBridgeViewController()`. Older apps create the controller in `Main.storyboard` instead. There, set the class to `FoldableBridgeViewController` with module `FoldablePlugin`. That is the module name for a Swift Package install, which is what `npx cap add ios` sets up for a new app. On a CocoaPods install the module is `ErkamyamanCapacitorFoldable`, so `import FoldablePlugin` above and the storyboard module change to that. After `npx cap migrate` to Capacitor 9, remove that window setup from `SceneDelegate.swift`, because the SwiftUI app now owns the window.
 
 2. Then choose the behaviour from JavaScript, at any time:
 
@@ -77,8 +77,10 @@ const { regions } = await Foldable.getReservedRegions();
 // [
 //   { kind: 'division', x: 456, y: 0, width: 40, height: 669,
 //     margins: { top: 0, right: 20, bottom: 0, left: 20 }, isActive: true },
-//   { kind: 'occlusion', x: 677, y: 21, width: 58, height: 37, isActive: false },
-//   { kind: 'occlusion', x: 867, y: 0, width: 84, height: 120, isActive: true },
+//   { kind: 'occlusion', x: 677, y: 21, width: 58, height: 37,
+//     margins: { top: 0, right: 0, bottom: 0, left: 0 }, isActive: false },
+//   { kind: 'occlusion', x: 867, y: 0, width: 84, height: 120,
+//     margins: { top: 0, right: 0, bottom: 0, left: 0 }, isActive: true },
 // ]
 ```
 
@@ -115,6 +117,8 @@ import { installFoldablePolyfill } from '@erkamyaman/capacitor-foldable';
 await installFoldablePolyfill({ ionicKeyboard: true });
 ```
 
+Call `installFoldablePolyfill()` once at startup with every option you want. A later call that asks for `ionicKeyboard` still takes the keyboard over, once, whatever order the calls came in, and a failed install can be retried by calling it again.
+
 Angular rejects a CSS import in a TypeScript file, so put the stylesheet in `src/global.scss` instead:
 
 ```scss
@@ -122,7 +126,7 @@ Angular rejects a CSS import in a TypeScript file, so put the stylesheet in `src
 ```
 
 - The pill follows the side the system uses (it switches with the camera as you rotate), and moves up to clear the camera when the camera is below it. `installFoldablePolyfill()` sets the `vertical-bars-*` classes and the `--vertical-tab-bar-bottom` variable it needs.
-- Everything in it is scoped to those classes, so it changes nothing on other iPhones, iPads, Android or the web, or on iPhone Duo held open and upright.
+- Everything in it is scoped to those classes, so it changes nothing on other iPhones, iPads, Android or the web, or on iPhone Duo held open and upright, with one deliberate exception: `.foldable-keyboard-open ion-tab-bar, ion-tab-bar[hidden] { display: none; }` applies everywhere. It hides the tab bar while `foldable-keyboard-open` is set, and keeps a tab bar marked `hidden` hidden.
 - It's plain CSS, so you can override any of it, such as the colors of the selected tab.
 
 ### The disappearing tab bar
@@ -134,7 +138,7 @@ Without the plugin, Ionic apps on iPhone Duo can lose their tab bar entirely, as
 - iPhone Duo sends a "keyboard will show" event on every fold, with no text field focused. Ionic hides the tab bar while the keyboard is open, so folding hides it.
 - When the keyboard closes, Ionic waits for the window to return to the height it had when the keyboard first opened. Type on the outer display (678 pt tall), then close the keyboard on the inner display (669 pt tall), and that never happens, so the tab bar stays hidden until you fold back.
 
-`ionicKeyboard: true` takes over from Ionic: keyboard events no longer reach it, and the plugin sets a `foldable-keyboard-open` class on `<html>` only while a text field really has the keyboard. `ionic-tabs.css` hides the tab bar with that class. It's off by default because it changes which listeners see the keyboard events: the Keyboard plugin's own `Keyboard.addListener` still gets them, but window listeners added after the plugin's don't.
+`ionicKeyboard: true` takes over from Ionic: keyboard events no longer reach it, and the plugin sets a `foldable-keyboard-open` class on `<html>` only while a text field really has the keyboard. `ionic-tabs.css` hides the tab bar with that class. It's off by default because it changes which listeners see the keyboard events: the Keyboard plugin's own `Keyboard.addListener` still gets them, but `keyboardWillShow`, `keyboardDidShow` and `ionKeyboardDidShow` no longer reach any window listener, whenever it was added (only capture listeners registered earlier still run). `keyboardWillHide` is not stopped.
 
 ### iOS 26 tab bar
 

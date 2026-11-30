@@ -6,7 +6,7 @@ description: "Layout tips for foldable Capacitor apps: keeping content and contr
 
 These follow Apple's [Designing for iPhone Duo](https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo) guidelines and apply to Android foldables too.
 
-- **Pad with every safe-area inset, not only the top one.** On iPhone Duo the status bar and toolbars move to the side of the display, and foldable cutouts are rarely symmetric. Prefer Capacitor's injected `--safe-area-inset-*` variables (Capacitor 8.3 and later), because `env(safe-area-inset-*)` returns wrong values in Android WebView before version 140:
+- **Pad with every safe-area inset, not only the top one.** On iPhone Duo the status bar and toolbars move to the side of the display, and foldable cutouts are rarely symmetric. Prefer Capacitor's `--safe-area-inset-*` variables on Android, because `env(safe-area-inset-*)` returns wrong values in Android WebView before version 140. Capacitor injects them only with `insetsHandling: 'css'` in its system bars configuration, and never on iOS, so keep the `env()` fallback:
   ```css
   padding-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
   padding-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
