@@ -211,3 +211,29 @@ html { scroll-padding-top: 64px; }
 .btn.ai { border-color: #e3b341; box-shadow: 0 0 0 1px rgba(227, 179, 65, .25), 0 0 14px rgba(227, 179, 65, .18); }
 .btn.ai svg { color: #e3b341; }
 .btn.ai:hover { border-color: #f0c75e; }
+.sponsors h2 { margin-bottom: 8px; }
+.sponsors-desc { color: var(--muted); max-width: 620px; margin: 0 0 20px; }
+.sponsor-tiers { display: grid; border-top: 1px solid var(--text); }
+@media (min-width: 640px) {
+  .sponsor-tiers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sponsor-tier + .sponsor-tier { border-inline-start: 1px solid var(--line); padding-inline-start: 28px; }
+}
+.sponsor-tier { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; min-height: 120px; padding-block: 24px 22px; padding-inline: 0 28px; border-bottom: 1px solid var(--line); color: var(--text); }
+.sponsor-tier:hover { text-decoration: none; }
+.sponsor-co { display: inline-flex; align-items: center; gap: 12px; min-height: 40px; font-size: 24px; font-weight: 600; }
+.sponsor-co img { border-radius: 8px; }
+.sponsor-tier:hover .sponsor-co { color: #db61a2; }
+.sponsor-role { font-size: 13px; color: var(--muted); }
+.sponsor-people-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.sponsor-people { display: flex; flex-wrap: wrap; gap: 10px 22px; list-style: none; margin: 0; padding: 0; }
+.sponsor-people a { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text); }
+.sponsor-people img { border-radius: 50%; }
+.sponsor-cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 6px; }
+.sponsor-mail { color: var(--muted); font-size: 14px; margin: 10px 0 0; }
+.only-dark { display: none; }
+:root[data-theme="dark"] .only-light { display: none; }
+:root[data-theme="dark"] .only-dark { display: inline; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .only-light { display: none; }
+  :root:not([data-theme="light"]) .only-dark { display: inline; }
+}

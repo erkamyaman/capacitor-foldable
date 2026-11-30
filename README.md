@@ -35,8 +35,8 @@ npx cap sync
 
 | Capacitor | Plugin | Install | iOS |
 | --------- | ------ | ------- | --- |
-| v9 beta   | v9.x beta | `npm install @erkamyaman/capacitor-foldable@next` | Size classes and iPhone Duo, iOS 16+. Setup in the [release notes](https://github.com/erkamyaman/capacitor-foldable/releases/tag/v9.0.0-beta.0) |
-| v8.x      | v8.x   | `npm install @erkamyaman/capacitor-foldable` | Size classes, plus iPhone Duo on Capacitor 8.5+ and iOS 27.1, built with any Xcode |
+| v9.x      | v9.x   | `npm install @erkamyaman/capacitor-foldable` | Size classes and iPhone Duo, iOS 16+ |
+| v8.x      | v8.x   | `npm install @erkamyaman/capacitor-foldable@8` | Size classes, plus iPhone Duo on Capacitor 8.5+ and iOS 27.1, built with any Xcode |
 | v7.x      | v7.x   | `npm install @erkamyaman/capacitor-foldable@latest-7` | Size classes only |
 
 Android works on API 24+ with any foldable Jetpack WindowManager supports. The web build is a stub that reports `flat`.
@@ -83,6 +83,52 @@ Also ships in the npm package under [`skills/`](skills), and on its own at [ipho
 - [RecipeSage](https://github.com/julianpoy/RecipeSage), a collaborative recipe keeper and meal planner, moves its native tab bar to the side on iPhone Duo with it
 - [AI Gist](https://github.com/yarin-zhang/AI-Gist), a privacy-first AI prompt manager, moves its tab bar to the side rail on iPhone Duo with it, alongside rdlabo's theme
 - [Hinge Guess](https://github.com/erkamyaman/hinge-guess), a game where the phone's hinge is the controller
+
+## Sponsors
+
+<p align="center">
+  Made in Türkiye 🇹🇷 by <a href="https://github.com/erkamyaman">erKam Yaman</a><br>
+  X: <a href="https://x.com/erkamyaman_ng">@erkamyaman_ng</a><br>
+  Capacitor Foldable is free and open source. If it helps your work, sponsoring keeps it going.
+</p>
+
+<p align="center"><sub>Your safety comes first: sponsors get a logo and a link here, and a shout-out on social media. No paid recommendations and no setup guides for third-party AI API resellers, so nothing here steers your code, keys or data somewhere you didn't choose.</sub></p>
+
+<p align="center">
+  <a href="https://coderabbit.link/er-kam">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/images/sponsors/company-dark.svg">
+      <img src="docs/images/sponsors/company-light.svg" width="800" alt="Company sponsor: CodeRabbit">
+    </picture>
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://www.atakdomain.com/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/images/sponsors/domain-dark.svg">
+      <img src="docs/images/sponsors/domain-light.svg" width="800" alt="Domain sponsor: Atak Domain">
+    </picture>
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/sponsors/erkamyaman">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/images/sponsors/sponsors-dark.svg">
+      <img src="docs/images/sponsors/sponsors-light.svg" width="800" alt="Sponsors: Santosh Yadav, Hakan Soytürk, Ali Yilmaz, Ashley Hunter, Fatih Uzuntaş, bugrcvi">
+    </picture>
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/sponsors/erkamyaman"><img src="https://img.shields.io/badge/Become_a_sponsor-%E2%9D%A4-db61a2?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Become a sponsor"></a>
+  <a href="https://buymeacoffee.com/erkamyaman"><img src="https://img.shields.io/badge/Buy_me_a_coffee-%E2%98%95-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy me a coffee"></a>
+</p>
+
+<p align="center">Sponsoring as a company, or anything else? <a href="mailto:hello@rustanything.ai">hello@rustanything.ai</a></p>
+
+<p align="center">Getting a Capacitor app ready for iPhone Duo or other foldables? I offer consulting for it: <a href="mailto:hello@rustanything.ai">hello@rustanything.ai</a></p>
 
 ## Trademarks and licence
 

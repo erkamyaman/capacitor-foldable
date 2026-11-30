@@ -1,5 +1,13 @@
 # Changelog
 
+## 9.0.0 (2026-11-30)
+
+- **Capacitor 9.** This release targets Capacitor 9.0.0 and is now `latest` on npm. Built and tested against 9.0.0 on web, Android and iOS, and checked in the iPhone Duo simulator open, half open, closed and in portrait.
+- Requirements: iOS 16+, Android minSdk 26, compileSdk 37, AGP 9.
+- Includes everything up to 8.5.5, including the `getReservedRegions()` fix from #33.
+- No API changes from 8.x. Keeping the bars horizontal on Capacitor 9 is set up in `CapacitorView.swift`, see the [iPhone Duo guide](https://erkamyaman.github.io/capacitor-foldable/iphone-duo.html#keep-bars-horizontal).
+- Capacitor 8 apps stay on 8.x: `npm install @erkamyaman/capacitor-foldable@8`.
+
 ## 8.5.5 (2026-11-30)
 
 - **iOS: `getReservedRegions()` and `getFoldState()` no longer get stuck on an empty fold while iOS reports one.** The plugin decided whether the device had a fold from the view it set up at launch. If that setup missed the view, every call read as a phone without a fold until the app restarted. It now checks the view on each call, and sets itself up on the first call if launch missed it. Thanks @craigstanton for the report (#33).
