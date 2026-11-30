@@ -126,9 +126,9 @@ Also ships in the npm package under [`skills/`](skills), and on its own at [ipho
   <a href="https://buymeacoffee.com/erkamyaman"><img src="https://img.shields.io/badge/Buy_me_a_coffee-%E2%98%95-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy me a coffee"></a>
 </p>
 
-<p align="center">Sponsoring as a company, or anything else? <a href="mailto:hello@rustanything.ai">hello@rustanything.ai</a></p>
+<p align="center">Sponsoring as a company, or anything else? <a href="mailto:erkamyaman35@gmail.com">erkamyaman35@gmail.com</a></p>
 
-<p align="center">Getting a Capacitor app ready for iPhone Duo or other foldables? I offer consulting for it: <a href="mailto:hello@rustanything.ai">hello@rustanything.ai</a></p>
+<p align="center">Getting a Capacitor app ready for iPhone Duo or other foldables? I offer consulting for it: <a href="mailto:erkamyaman35@gmail.com">erkamyaman35@gmail.com</a></p>
 
 ## Trademarks and licence
 
