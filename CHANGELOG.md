@@ -6,7 +6,7 @@
 - Requirements: iOS 16+, Android minSdk 26, compileSdk 37, AGP 9.
 - Includes everything up to 8.5.5, including the `getReservedRegions()` fix from #33.
 - No API changes from 8.x. Keeping the bars horizontal on Capacitor 9 is set up in `CapacitorView.swift`, see the [iPhone Duo guide](https://erkamyaman.github.io/capacitor-foldable/iphone-duo.html#keep-bars-horizontal).
-- Capacitor 8 apps stay on 8.x: `npm install @erkamyaman/capacitor-foldable@8`.
+- Capacitor 8 apps stay on 8.x: `npm install @erkamyaman/capacitor-foldable@latest-8`.
 
 ## 8.5.5 (2026-11-30)
 
