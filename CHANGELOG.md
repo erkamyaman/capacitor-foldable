@@ -5,14 +5,14 @@
 - **iOS: `activeDisplay` comes from the screen the app is on.** It read `outer` whenever iOS reported no fold region, so on an iPhone Duo where `getReservedRegions()` comes back empty (#33) the open phone counted as closed and `installFoldablePolyfill()` dropped the fold. It now goes by the size of the current screen, and only falls back to the fold region and the hinge when the view has no window.
 - **`installFoldablePolyfill()`: the side tab bar clears the outer display's camera again.** Since 8.4.1 the polyfill ignored the whole fold on the outer display, `cameraBounds` included, so `--vertical-tab-bar-bottom` stayed at 24px and the camera covered the last tab of a vertical `ion-tab-bar` in landscape. The camera bounds now apply on both displays.
 - **A whole-repository audit for bugs that hide in state.** Every file was read for implicit state machines, in the way Tobi Lütke describes: list the machines, model the risky ones in TLA+, and check the model against the code. The models were checked with [everystate](https://github.com/mattzcarey/everystate) by @mattzcarey, and most fixes below come with a test that failed before it. The native Android and iOS changes could not be built or run here. No API changes.
-  - **`installFoldablePolyfill()` can be retried after it fails.** A failed install (for example the bridge not ready yet) was remembered forever and left its listeners behind. It now removes them and the next call starts over.
+  - **`installFoldablePolyfill()` can be retried after it fails.** A failed install (for example the bridge not ready yet) was remembered forever and left its listeners behind. It now removes them, along with any classes and variables it already set, and the next call starts over.
   - **`installFoldablePolyfill({ ionicKeyboard: true })` works after a plain call.** The option was dropped when the polyfill was already installed. It now takes over the keyboard once, whichever call asks first.
   - The polyfill ignores its first fold state or bar placement reply when a change event already arrived, so a late reply can no longer undo a newer state.
   - **`ionic-tabs-ios26.css`: the opaque bar under reduced transparency, increased contrast and forced colours now applies to the horizontal pill too.** The override lost to the pill's own rules, so only the side pill got it.
   - `ionic-tabs.css`: in right-to-left layouts the content next to the side pill is padded by the safe-area inset on the correct side.
   - **Android: `foldingChange` no longer fires a spurious `true`, then `false`, when a listener is added or the app resumes without hinge motion.**
   - Android: `foldStateChange` and `displayModeChange` no longer repeat an unchanged value when the app resumes.
-  - Android: `stopRearDisplay()` and `stopDualScreen()` take effect when called while the start is still pending, and a rejected duplicate start no longer drops the live session.
+  - Android: `stopRearDisplay()` and `stopDualScreen()` take effect when called while the start is still pending, a second start while one is pending rejects instead of starting twice, and a rejected duplicate start no longer drops the live session.
   - Android: `getHingeAngle()` and `hingeAngleChange` include `status: null`, matching the typings and the other platforms.
   - Android: `getDisplayModes()` followed by `startRearDisplay()` or `startDualScreen()` no longer rejects right after reporting `available`.
   - Android: `getFoldState()` no longer caches `flat` after a timeout, and same-origin URL checks ignore case and default ports.
@@ -22,14 +22,14 @@
   - iOS: `setVerticalBarBehavior()` resolves `applied: false` unless the iOS 27.1 update actually ran (iOS before 27.1, builds with an older SDK, Mac Catalyst).
   - iOS: `getFoldState()` and `getReservedRegions()` use the same fold check, so `cameraBounds` is reported on iPhone Duo before the first hinge update.
   - Releases: a failed publish to one registry can be finished by re-running the job, and a version already on a registry is skipped.
-  - Releases: patches for older majors are tagged `latest-<major>` instead of taking `latest`, and a release fails if `CHANGELOG.md` has no entry for its version.
-  - Build: `npm run build` restores `docs/api.md` even when docgen fails, and the package test checks every entry point against the real tarball.
+  - Releases: patches for older majors are tagged `latest-<major>` instead of taking `latest`, and a release fails if `CHANGELOG.md` has no dated `## <version> (YYYY-MM-DD)` entry for it. A failed `dist-tags.latest` lookup fails the publish instead of falling back to `latest`.
+  - Build: `npm run build` restores `docs/api.md` even when docgen fails (on Windows too), and the package test checks every entry point against the real tarball.
   - Build: pull requests now run ESLint, Prettier and the web build and tests.
   - Docs site: the support popup counts a view once however it is dismissed, the copy button stays in view while a code block scrolls and says "Copy failed" when the clipboard is unavailable, and the saved theme is applied before first paint.
   - Docs: Android API 26+ and iOS 16+ in the README, store review notes and home page, and the npm tags are `latest-8` and `latest-7`.
   - Docs: the iPhone Duo guide no longer says an older Xcode reports no fold, and describes how the fold state, `activeDisplay` and `cameraBounds` are derived from the hinge angle. It also notes the one unscoped rule in `ionic-tabs.css`, that the keyboard take-over blocks every window listener for the show events, and that `layoutChange` can fire more than once per fold.
   - Docs: the skill's install section lists the npm tag for each Capacitor major, `installFoldablePolyfill()` is documented as called once with every option, the hinge-avoidance example handles vertical hinges, and `startRearDisplay()` and the Android hinge sensor are described as they behave.
-  - Examples: leaving a demo before its listener registered no longer leaves the listener (and the Android hinge sensor) running, the reserved regions demo no longer draws boxes after you leave it, and the demos subscribe before they read.
+  - Examples: leaving a demo before its listener registered no longer leaves the listener (and the Android hinge sensor) running, the reserved regions demo no longer draws boxes after you leave it, and the demos subscribe before they read, without a late first reply overwriting a newer event.
   - Examples: the vertical bars toggle keeps its state when you leave and come back, and one failed call at start-up no longer leaves the app blank or skips the other listeners and buttons.
   - Examples: the example app's event and submitted lists keep the last 50 entries, and its Android instrumented test checks the real application id. The READMEs say to build the plugin at the repo root first, and to add the Android platform before running on Android.
 
