@@ -5,6 +5,8 @@
  * much room it takes, and
  * `setVerticalBarBehavior()` keeps everything horizontal instead.
  */
+let disabled = false;
+
 export const verticalBars = {
   id: 'vertical-bars',
   title: 'Vertical bars',
@@ -54,29 +56,36 @@ export const verticalBars = {
     const edge = stage.querySelector('#edge');
     const applied = stage.querySelector('#applied');
     const toggle = stage.querySelector('#toggle');
-    let disabled = false;
+    toggle.textContent = disabled ? 'Let the system decide' : 'Keep bars horizontal';
 
     const show = ({ verticalBarEdge, inset }) => {
       edge.textContent = verticalBarEdge ? `${verticalBarEdge} · ${inset}pt` : 'horizontal';
     };
 
     toggle.addEventListener('click', async () => {
-      disabled = !disabled;
       const result = await Foldable.setVerticalBarBehavior({
-        behavior: disabled ? 'disabled' : 'automatic',
+        behavior: disabled ? 'automatic' : 'disabled',
       });
+      if (result.applied) disabled = !disabled;
       toggle.textContent = disabled ? 'Let the system decide' : 'Keep bars horizontal';
-      applied.textContent = result.applied
-        ? ''
-        : 'Needs FoldableBridgeViewController, see the iPhone Duo guide.';
+      applied.textContent = result.applied ? '' : 'Needs FoldableBridgeViewController, see the iPhone Duo guide.';
     });
 
     let handle;
+    let stopped = false;
     void (async () => {
+      const added = await Foldable.addListener('barPlacementChange', show);
+      if (stopped) {
+        void added.remove();
+        return;
+      }
+      handle = added;
       show(await Foldable.getBarPlacement());
-      handle = await Foldable.addListener('barPlacementChange', show);
     })();
 
-    return () => void handle?.remove();
+    return () => {
+      stopped = true;
+      void handle?.remove();
+    };
   },
 };

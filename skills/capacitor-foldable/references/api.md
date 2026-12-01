@@ -46,7 +46,7 @@ const { angle, status } = await Foldable.getHingeAngle();
 // status: 'closed' | 'partiallyOpen' | 'fullyOpen' | null   (iOS only)
 ```
 
-`hingeAngleChange` fires as it moves, carrying the angle alone: call `getHingeAngle()` if you also need the status. On iOS the system's `status` updates lazily and can disagree with the angle; the plugin trusts the angle, and returns both so you can see it. Android reports no status at all.
+`hingeAngleChange` fires as it moves, carrying the angle alone: call `getHingeAngle()` if you also need the status. On iOS the system's `status` updates lazily and can disagree with the angle; the plugin trusts the angle, and returns both so you can see it. Android returns `status: null`, as web does.
 
 Good for effects and continuous interactions, not for deciding layout.
 
@@ -99,7 +99,7 @@ Only fires where a hinge angle is available: an Android foldable with a hinge se
 await Foldable.addListener('layoutChange', ({ placement, regions }) => { /* place chrome */ });
 ```
 
-Fires once after a fold or rotation settles, when bar placement or reserved regions changed. Use it when layout depends on both: `barPlacementChange` misses folds that keep the same placement, and `foldStateChange` can fire before placement settles. Only fires on iOS 27.1 or later.
+Fires after a fold or rotation settles, when bar placement or reserved regions changed. One fold can deliver it more than once while placement settles, so treat each event as the latest layout. Use it when layout depends on both: `barPlacementChange` misses folds that keep the same placement, and `foldStateChange` can fire before placement settles. Only fires on iOS 27.1 or later.
 
 ## Android display modes
 

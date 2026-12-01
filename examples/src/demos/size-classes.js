@@ -34,11 +34,20 @@ export const sizeClasses = {
     };
 
     let handle;
+    let stopped = false;
     void (async () => {
+      const added = await Foldable.addListener('sizeClassChange', (next) => void show(next));
+      if (stopped) {
+        void added.remove();
+        return;
+      }
+      handle = added;
       await show(await Foldable.getSizeClass());
-      handle = await Foldable.addListener('sizeClassChange', (next) => void show(next));
     })();
 
-    return () => void handle?.remove();
+    return () => {
+      stopped = true;
+      void handle?.remove();
+    };
   },
 };

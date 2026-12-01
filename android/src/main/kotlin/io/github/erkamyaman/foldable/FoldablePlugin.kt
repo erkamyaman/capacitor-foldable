@@ -37,13 +37,13 @@ class FoldablePlugin : Plugin() {
 
     private var implementation: Foldable? = null
     private var displayModes: DisplayModes? = null
-    private var lastKnownState: FoldState? = null
+    @Volatile private var lastKnownState: FoldState? = null
     private var hingeAngleJob: Job? = null
     private var foldingJob: Job? = null
     private var isFolding = false
-    private var lastKnownAngle: Float? = null
+    @Volatile private var lastKnownAngle: Float? = null
     private var lastSizeClass: SizeClass? = null
-    private var lastDisplayModes: DisplayModeStatuses? = null
+    @Volatile private var lastDisplayModes: DisplayModeStatuses? = null
 
     override fun load() {
         val activity = this.activity ?: return
@@ -59,6 +59,7 @@ class FoldablePlugin : Plugin() {
         scope.launch {
             owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 implementation.foldStates().collect { state ->
+                    if (state == lastKnownState) return@collect
                     lastKnownState = state
                     notifyListeners("foldStateChange", state.toJSObject())
                 }
@@ -67,6 +68,7 @@ class FoldablePlugin : Plugin() {
         scope.launch {
             owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 displayModes.statuses().collect { statuses ->
+                    if (statuses == lastDisplayModes) return@collect
                     lastDisplayModes = statuses
                     notifyListeners(DISPLAY_MODE_CHANGE, statuses.toJSObject())
                 }
@@ -134,9 +136,9 @@ class FoldablePlugin : Plugin() {
         scope.launch {
             val state = withTimeoutOrNull(FIRST_EMISSION_TIMEOUT_MS) {
                 implementation.foldStates().first()
-            } ?: FoldState.FLAT
-            lastKnownState = state
-            call.resolve(state.toJSObject())
+            }
+            if (state != null) lastKnownState = state
+            call.resolve((state ?: FoldState.FLAT).toJSObject())
         }
     }
 
@@ -184,8 +186,9 @@ class FoldablePlugin : Plugin() {
         scope.launch {
             val statuses = withTimeoutOrNull(FIRST_EMISSION_TIMEOUT_MS) {
                 displayModes.statuses().first()
-            } ?: DisplayModeStatuses.UNSUPPORTED
-            call.resolve(statuses.toJSObject())
+            }
+            if (statuses != null) lastDisplayModes = statuses
+            call.resolve((statuses ?: DisplayModeStatuses.UNSUPPORTED).toJSObject())
         }
     }
 
@@ -260,11 +263,13 @@ class FoldablePlugin : Plugin() {
         val owner = activity as? LifecycleOwner ?: return
         hingeAngleJob = scope.launch {
             owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                var seeded = false
                 try {
                     implementation.hingeAngles().conflate().collect { angle ->
                         lastKnownAngle = angle
                         notifyListeners(HINGE_ANGLE_CHANGE, angleResult(angle))
-                        notifyFolding()
+                        if (seeded) notifyFolding()
+                        seeded = true
                         delay(HINGE_ANGLE_FRAME_MS)
                     }
                 } finally {
@@ -320,7 +325,16 @@ class FoldablePlugin : Plugin() {
     private fun isAppUrl(url: String): Boolean {
         val app = Uri.parse(bridge.appUrl)
         val target = Uri.parse(url)
-        return target.scheme == app.scheme && target.host == app.host && target.port == app.port
+        return target.scheme.equals(app.scheme, true) &&
+            target.host.equals(app.host, true) &&
+            portOf(target) == portOf(app)
+    }
+
+    private fun portOf(uri: Uri): Int = when {
+        uri.port != -1 -> uri.port
+        uri.scheme.equals("https", true) -> 443
+        uri.scheme.equals("http", true) -> 80
+        else -> -1
     }
 
     private inner class Settle(private val call: PluginCall, private val mode: String) {
@@ -340,7 +354,7 @@ class FoldablePlugin : Plugin() {
     }
 
     private fun angleResult(angle: Float?): JSObject =
-        JSObject().put("angle", angle?.toDouble() ?: JSONObject.NULL)
+        JSObject().put("angle", angle?.toDouble() ?: JSONObject.NULL).put("status", JSONObject.NULL)
 
     private fun FoldState.toJSObject(): JSObject = JSObject().apply {
         put("state", state)

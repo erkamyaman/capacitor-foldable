@@ -43,7 +43,7 @@ struct ReservedRegionFoldProvider: FoldProvider {
     var supportsTabletop: Bool { isFoldable }
 
     func fold(in view: UIView?) -> NativeFold? {
-        guard let view = view, source.hasFold(in: view) else { return nil }
+        guard let view = view, foldableModels.contains(model) || source.hasFold(in: view) else { return nil }
         return nativeFoldOf(
             regions: source.reservedRegions(in: view),
             hingeStatus: source.hingeStatus,

@@ -54,7 +54,8 @@ html.ios:not(.vertical-bars-leading):not(.vertical-bars-trailing) ion-tab-button
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
-  html.ios ion-tab-bar {
+  html.ios ion-tab-bar,
+  html.ios:not(.vertical-bars-leading):not(.vertical-bars-trailing) ion-tab-bar {
     background: Canvas;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
