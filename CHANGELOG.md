@@ -1,5 +1,18 @@
 # Changelog
 
+## 7.0.4 (unreleased)
+
+- **A whole-repository audit for bugs that hide in state.** Every file was read for implicit state machines, in the way Tobi Lütke describes: list the machines, model the risky ones in TLA+, and check the model against the code. The models were checked with [everystate](https://github.com/mattzcarey/everystate) by @mattzcarey, and most fixes below come with a test that failed before it. The native Android and iOS changes could not be built or run here. Backported from 9.0.2, the fixes that apply to Capacitor 7. No API changes.
+  - **A failed `installFoldablePolyfill()` can be retried.** The failure was remembered forever and left its listeners behind. It now removes them and the next call starts over.
+  - The polyfill ignores its first fold state or bar placement reply when a change event already arrived, so a late reply can no longer undo a newer state.
+  - Android: `foldStateChange` and `displayModeChange` no longer repeat an unchanged value when the app resumes.
+  - Android: `stopRearDisplay()` and `stopDualScreen()` take effect when called while the start is still pending, and a rejected duplicate start no longer drops the live session.
+  - Android: `getFoldState()` no longer caches `flat` after a timeout, and `getDisplayModes()` followed by `startRearDisplay()` or `startDualScreen()` no longer rejects right after reporting `available`.
+  - iOS: `sizeClassChange` is re-checked 0.3s after a rotation or trait change, and there is no spurious first event on iOS 16.
+  - Releases: a failed publish to one registry can be finished by re-running the job, a version already on a registry is skipped, and a release fails if `CHANGELOG.md` has no entry for its version.
+  - Docs: the hinge-avoidance example handles vertical hinges, and `startRearDisplay()` is described as it behaves.
+  - Example app: it subscribes before it reads, one failed call at start-up no longer aborts the rest, its event and submitted lists keep the last 50 entries, and its Android instrumented test checks the real application id. The README says to build the plugin at the repo root first.
+
 ## 7.0.3 (2026-09-23)
 
 - **Privacy manifest.** The plugin ships a `PrivacyInfo.xcprivacy` declaring no tracking, no collected data and no required-reason APIs, wired into both the Swift package and the podspec, so it shows up in your app's privacy report. No code changes.
