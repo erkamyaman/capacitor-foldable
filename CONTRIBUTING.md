@@ -43,10 +43,14 @@ This template is integrated with ESLint, Prettier, and SwiftLint. Using these to
 
 ## Publishing
 
-There is a `prepublishOnly` hook in `package.json` which prepares the plugin before publishing, so all you need to do is run:
+Releases are published by the `Publish` workflow when a GitHub release is published. To release:
 
-```shell
-npm publish
-```
+1. Set the new `version` in `package.json` and add a `## <version> (<date>)` entry to `CHANGELOG.md`.
+1. Merge to `v8`.
+1. Publish a GitHub release whose tag is `v<version>`, for example `v8.5.6`.
+
+The workflow fails if the tag does not match `package.json`, or if `CHANGELOG.md` has no heading for the version. It then runs `npm run verify:web` and publishes to npmjs and to GitHub Packages. A registry that already has the version is skipped, so if one of the two publishes fails, use "Re-run failed jobs" to finish the other.
+
+The npm tag is picked from the registry: a prerelease gets `next`, a stable release newer than the current `latest` gets `latest`, and any other stable release, such as a patch for an older major, gets `latest-<major>`.
 
 > **Note**: The [`files`](https://docs.npmjs.com/cli/v7/configuring-npm/package-json#files) array in `package.json` specifies which files get published. If you rename files/directories or add files elsewhere, you may need to update it.

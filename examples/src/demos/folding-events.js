@@ -16,7 +16,7 @@ export const foldingEvents = {
         <div id="spinner"></div>
         <p class="hint">The spinner stops while you fold, and counts the folds.</p>
       </div>
-      <div class="card"><ul id="log" class="readout"></ul></div>
+      <div class="card"><dl id="log" class="readout"></dl></div>
       <style>
         #spinner {
           width: 56px;
@@ -36,14 +36,23 @@ export const foldingEvents = {
     let folds = 0;
 
     let handle;
+    let stopped = false;
     void (async () => {
-      handle = await Foldable.addListener('foldingChange', ({ folding }) => {
+      const added = await Foldable.addListener('foldingChange', ({ folding }) => {
         state.textContent = folding ? 'folding' : 'still';
         if (!folding) folds += 1;
         log.innerHTML = `<dt>folds</dt><dd>${folds}</dd><dt>now</dt><dd>${folding ? 'moving' : 'settled'}</dd>`;
       });
+      if (stopped) {
+        void added.remove();
+        return;
+      }
+      handle = added;
     })();
 
-    return () => void handle?.remove();
+    return () => {
+      stopped = true;
+      void handle?.remove();
+    };
   },
 };

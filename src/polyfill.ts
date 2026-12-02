@@ -1,4 +1,4 @@
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, type PluginListenerHandle } from '@capacitor/core';
 
 import {
   BAR_CLASSES,
@@ -58,16 +58,29 @@ const postureOf = (fold: FoldState | null): DevicePostureType =>
   fold?.state === 'half-opened' ? 'folded' : 'continuous';
 
 let installation: Promise<void> | null = null;
+let keyboardTakenOver = false;
 
 export function install(plugin: FoldablePlugin, options: FoldablePolyfillOptions = {}): Promise<void> {
   if (!Capacitor.isNativePlatform()) return Promise.resolve();
 
-  installation ??= run(plugin, options);
+  if (options.ionicKeyboard && !keyboardTakenOver) {
+    keyboardTakenOver = true;
+    takeOverKeyboard(window, document);
+  }
+
+  if (!installation) {
+    const undo: (() => unknown)[] = [];
+    installation = run(plugin, undo).catch(async (error) => {
+      installation = null;
+      await Promise.all(undo.map(async (fn) => fn())).catch(() => undefined);
+      throw error;
+    });
+  }
   return installation;
 }
 
-async function run(plugin: FoldablePlugin, options: FoldablePolyfillOptions): Promise<void> {
-  if (options.ionicKeyboard) takeOverKeyboard(window, document);
+async function run(plugin: FoldablePlugin, undo: (() => unknown)[]): Promise<void> {
+  const track = (handle: PluginListenerHandle) => undo.push(() => handle.remove());
 
   let fold: FoldState | null = null;
   let cameras: NonNullable<FoldState['cameraBounds']> = [];
@@ -132,12 +145,36 @@ async function run(plugin: FoldablePlugin, options: FoldablePolyfillOptions): Pr
     applyCss();
   };
 
-  await plugin.addListener('foldingChange', ({ folding }) => root.classList.toggle('folding', folding));
+  track(await plugin.addListener('foldingChange', ({ folding }) => root.classList.toggle('folding', folding)));
   window.addEventListener('resize', applyCss);
-  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(applyCssIfResized).observe(root);
+  undo.push(() => window.removeEventListener('resize', applyCss));
+  if (typeof ResizeObserver !== 'undefined') {
+    const observer = new ResizeObserver(applyCssIfResized);
+    observer.observe(root);
+    undo.push(() => observer.disconnect());
+  }
   document.addEventListener('visibilitychange', applyCssIfResized);
-  await plugin.addListener('foldStateChange', apply);
-  await plugin.addListener('barPlacementChange', applyBars);
-  apply(await plugin.getFoldState());
-  applyBars(await plugin.getBarPlacement());
+  undo.push(() => document.removeEventListener('visibilitychange', applyCssIfResized));
+
+  let foldEvents = 0;
+  let barEvents = 0;
+  track(
+    await plugin.addListener('foldStateChange', (next) => {
+      foldEvents++;
+      apply(next);
+    }),
+  );
+  track(
+    await plugin.addListener('barPlacementChange', (next) => {
+      barEvents++;
+      applyBars(next);
+    }),
+  );
+
+  const seenFold = foldEvents;
+  const initialFold = await plugin.getFoldState();
+  if (foldEvents === seenFold) apply(initialFold);
+  const seenBars = barEvents;
+  const initialBars = await plugin.getBarPlacement();
+  if (barEvents === seenBars) applyBars(initialBars);
 }

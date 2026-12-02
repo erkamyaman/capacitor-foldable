@@ -36,11 +36,20 @@ export const tabletop = {
     };
 
     let handle;
+    let stopped = false;
     void (async () => {
+      const added = await Foldable.addListener('foldStateChange', show);
+      if (stopped) {
+        void added.remove();
+        return;
+      }
+      handle = added;
       show(await Foldable.getFoldState());
-      handle = await Foldable.addListener('foldStateChange', show);
     })();
 
-    return () => void handle?.remove();
+    return () => {
+      stopped = true;
+      void handle?.remove();
+    };
   },
 };

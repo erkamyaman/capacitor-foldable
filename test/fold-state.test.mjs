@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { foldCssFor } from '../src/css.ts';
-import { splitViewport } from '../src/segments.ts';
+import { boot } from './polyfill-harness.mjs';
 
 const hingeBounds = { x: 456, y: 0, width: 40, height: 669 };
 
@@ -15,10 +15,27 @@ test('hinge bounds keep the rectangle shape the Ionic theme reads', () => {
   assert.equal(variables['--fold-width'], '40px');
 });
 
-test('a fold reported on the outer display does not split the viewport', () => {
-  const outer = { state: 'flat', isSeparating: false, posture: 'flat', hingeBounds, activeDisplay: 'outer' };
-  const onOuterDisplay = outer.activeDisplay === 'outer' ? null : outer;
+const separating = {
+  state: 'half-opened',
+  isSeparating: true,
+  posture: 'book',
+  hingeOrientation: 'vertical',
+  hingeBounds,
+};
 
-  assert.equal(onOuterDisplay, null);
-  assert.deepEqual(splitViewport(onOuterDisplay, 466, 678), [{ x: 0, y: 0, width: 466, height: 678 }]);
+test('a fold reported on the outer display does not split the viewport', async () => {
+  const h = await boot({ width: 900, height: 669 });
+  await h.mod.install(h.plugin);
+
+  h.emit('foldStateChange', { ...separating, activeDisplay: 'inner' });
+  assert.equal(window.viewport.segments.length, 2);
+
+  h.emit('foldStateChange', { ...separating, activeDisplay: 'outer' });
+  assert.equal(window.viewport.segments.length, 1);
+  assert.deepEqual(
+    window.viewport.segments.map(({ x, y, width, height }) => ({ x, y, width, height })),
+    [{ x: 0, y: 0, width: 900, height: 669 }],
+  );
+  assert.ok(!h.classes.has('fold-vertical'));
+  assert.ok(!h.variables.has('--fold-left'));
 });
