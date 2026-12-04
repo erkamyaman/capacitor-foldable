@@ -1,6 +1,6 @@
 # Changelog
 
-## 7.0.4 (unreleased)
+## 7.0.4 (2026-12-04)
 
 - **A whole-repository audit for bugs that hide in state.** Every file was read for implicit state machines, in the way Tobi Lütke describes: list the machines, model the risky ones in TLA+, and check the model against the code. The models were checked with [everystate](https://github.com/mattzcarey/everystate) by @mattzcarey, and most fixes below come with a test that failed before it. The native Android and iOS changes could not be built or run here. Backported from 9.0.2, the fixes that apply to Capacitor 7. No API changes.
   - **A failed `installFoldablePolyfill()` can be retried.** The failure was remembered forever and left its listeners behind. It now removes them and the next call starts over.
