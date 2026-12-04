@@ -8,11 +8,24 @@ The app itself uses the plugin too. Open it on a device with a vertical fold and
 
 ## Run it
 
+The app imports the plugin from this repository, so build the plugin at the repo root first. Vite fails without the root `dist/`.
+
 ```bash
+npm install
+npm run build        # at the repo root: builds the plugin into dist/
+cd examples
 npm install
 npm run build
 npx cap sync
-npx cap run ios      # or: npx cap run android
+npx cap run ios
+```
+
+For Android, add the platform once (this folder has no `android` project yet), then run it:
+
+```bash
+npx cap add android
+npx cap sync
+npx cap run android
 ```
 
 On iOS, pick the **iPhone Duo** simulator (Xcode 27.1 or later) and fold the device in DeviceHub. On Android, use a foldable emulator and fold it from the extended controls.

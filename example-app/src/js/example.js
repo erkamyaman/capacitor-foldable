@@ -30,8 +30,23 @@ const els = {
   layoutNote: $('layoutNote'),
 };
 
+const MAX_ITEMS = 50;
+
 let foldEvents = 0;
 let sentCount = 0;
+let barsDisabled = false;
+
+const attempt = async (label, step) => {
+  try {
+    await step();
+  } catch (err) {
+    console.error(TAG, `${label} rejected:`, err?.message ?? err);
+  }
+};
+
+const trim = (list) => {
+  while (list.children.length > MAX_ITEMS) list.lastElementChild.remove();
+};
 
 function describe(fold) {
   return [
@@ -92,7 +107,7 @@ function render(fold) {
 
   applyLayout(fold);
   renderWebApis();
-  void renderRegions();
+  void attempt('getReservedRegions()', renderRegions);
 }
 
 function renderWebApis() {
@@ -111,6 +126,7 @@ function logFold(fold) {
   time.textContent = new Date().toLocaleTimeString();
   item.append(time, `${fold.state}${fold.hingeOrientation ? ` · ${fold.hingeOrientation}` : ''}`);
   els.log.prepend(item);
+  trim(els.log);
   foldEvents += 1;
 }
 
@@ -129,6 +145,7 @@ $('send').addEventListener('click', () => {
   time.textContent = new Date().toLocaleTimeString();
   item.append(time, `${payload.topic} · ${payload.name || 'anonymous'} · ${payload.message.length} chars`);
   els.sent.prepend(item);
+  trim(els.sent);
   sentCount += 1;
 
   $('message').value = '';
@@ -147,12 +164,16 @@ window.visualViewport?.addEventListener('resize', () => {
   console.log(TAG, `keyboard ${open ? 'open' : 'closed'} inset=${inset} visualViewport=${Math.round(window.visualViewport.width)}x${Math.round(window.visualViewport.height)}`);
 });
 
-const { foldable, supportsTabletop } = await Foldable.isDeviceFoldable();
-els.foldable.textContent = foldable ? `yes${supportsTabletop ? ' · tabletop capable' : ''}` : 'no';
-console.log(TAG, `isDeviceFoldable() → ${foldable}`);
+await attempt('isDeviceFoldable()', async () => {
+  const { foldable, supportsTabletop } = await Foldable.isDeviceFoldable();
+  els.foldable.textContent = foldable ? `yes${supportsTabletop ? ' · tabletop capable' : ''}` : 'no';
+  console.log(TAG, `isDeviceFoldable() → ${foldable}`);
+});
 
-await installFoldablePolyfill();
-console.log(TAG, `polyfill installed: devicePosture=${navigator.devicePosture?.type} segments=${window.viewport?.segments.length}`);
+await attempt('installFoldablePolyfill()', async () => {
+  await installFoldablePolyfill();
+  console.log(TAG, `polyfill installed: devicePosture=${navigator.devicePosture?.type} segments=${window.viewport?.segments.length}`);
+});
 navigator.devicePosture?.addEventListener('change', () => {
   console.log(TAG, `devicePosture change → ${navigator.devicePosture.type} segments=${window.viewport.segments.length}`);
   renderWebApis();
@@ -162,26 +183,32 @@ const renderSizeClass = ({ horizontal, vertical }) => {
   els.sizeClass.textContent = `${horizontal} width · ${vertical} height`;
 };
 
-const sizeClass = await Foldable.getSizeClass();
-console.log(TAG, `getSizeClass() → ${JSON.stringify(sizeClass)}`);
-renderSizeClass(sizeClass);
-
-await Foldable.addListener('sizeClassChange', (next) => {
-  console.log(TAG, `sizeClassChange: ${JSON.stringify(next)}`);
-  renderSizeClass(next);
+await attempt('getSizeClass()', async () => {
+  let events = 0;
+  await Foldable.addListener('sizeClassChange', (next) => {
+    events++;
+    console.log(TAG, `sizeClassChange: ${JSON.stringify(next)}`);
+    renderSizeClass(next);
+  });
+  const sizeClass = await Foldable.getSizeClass();
+  console.log(TAG, `getSizeClass() → ${JSON.stringify(sizeClass)}`);
+  if (events === 0) renderSizeClass(sizeClass);
 });
 
 const renderBarPlacement = ({ verticalBarEdge }) => {
   els.barPlacement.textContent = verticalBarEdge ? `vertical · ${verticalBarEdge}` : 'horizontal';
 };
 
-const barPlacement = await Foldable.getBarPlacement();
-console.log(TAG, `getBarPlacement() → ${JSON.stringify(barPlacement)}`);
-renderBarPlacement(barPlacement);
-
-await Foldable.addListener('barPlacementChange', (next) => {
-  console.log(TAG, `barPlacementChange: ${JSON.stringify(next)}`);
-  renderBarPlacement(next);
+await attempt('getBarPlacement()', async () => {
+  let events = 0;
+  await Foldable.addListener('barPlacementChange', (next) => {
+    events++;
+    console.log(TAG, `barPlacementChange: ${JSON.stringify(next)}`);
+    renderBarPlacement(next);
+  });
+  const barPlacement = await Foldable.getBarPlacement();
+  console.log(TAG, `getBarPlacement() → ${JSON.stringify(barPlacement)}`);
+  if (events === 0) renderBarPlacement(barPlacement);
 });
 
 const renderRegions = async () => {
@@ -204,18 +231,18 @@ const renderRegions = async () => {
   }
 };
 
-await renderRegions();
+await attempt('getReservedRegions()', renderRegions);
 
-let barsDisabled = false;
 $('bars').addEventListener('click', async () => {
-  barsDisabled = !barsDisabled;
+  const next = !barsDisabled;
   const { applied } = await Foldable.setVerticalBarBehavior({
-    behavior: barsDisabled ? 'disabled' : 'automatic',
+    behavior: next ? 'disabled' : 'automatic',
   });
+  if (applied) barsDisabled = next;
   $('bars').textContent = applied
     ? `Bars: ${barsDisabled ? 'horizontal' : 'automatic'}`
     : 'Bars: not available';
-  console.log(TAG, `setVerticalBarBehavior(${barsDisabled ? 'disabled' : 'automatic'}) → ${applied}`);
+  console.log(TAG, `setVerticalBarBehavior(${next ? 'disabled' : 'automatic'}) → ${applied}`);
 });
 
 /** Draws the last few seconds of hinge angles. */
@@ -241,21 +268,26 @@ const drawHistory = (value) => {
   els.historyHint.textContent = `${angles.length} samples · 0° bottom, 180° top`;
 };
 
-const { angle, status } = await Foldable.getHingeAngle();
-els.hingeStatus.textContent = status ?? '—';
-console.log(TAG, `getHingeAngle() → ${angle}`);
-els.angle.textContent = angle === null ? 'no sensor' : `${angle.toFixed(2)}°`;
+await attempt('getHingeAngle()', async () => {
+  await Foldable.addListener('foldingChange', ({ folding }) => {
+    console.log(TAG, `foldingChange: ${folding}`);
+    document.documentElement.classList.toggle('folding', folding);
+  });
 
-await Foldable.addListener('foldingChange', ({ folding }) => {
-  console.log(TAG, `foldingChange: ${folding}`);
-  document.documentElement.classList.toggle('folding', folding);
-});
+  let events = 0;
+  await Foldable.addListener('hingeAngleChange', async (event) => {
+    events++;
+    els.angle.textContent = `${event.angle.toFixed(2)}°`;
+    drawHistory(event.angle);
+    const { status: next } = await Foldable.getHingeAngle();
+    els.hingeStatus.textContent = next ?? '—';
+  });
 
-await Foldable.addListener('hingeAngleChange', async (event) => {
-  els.angle.textContent = `${event.angle.toFixed(2)}°`;
-  drawHistory(event.angle);
-  const { status: next } = await Foldable.getHingeAngle();
-  els.hingeStatus.textContent = next ?? '—';
+  const { angle, status } = await Foldable.getHingeAngle();
+  console.log(TAG, `getHingeAngle() → ${angle}`);
+  if (events > 0) return;
+  els.hingeStatus.textContent = status ?? '—';
+  els.angle.textContent = angle === null ? 'no sensor' : `${angle.toFixed(2)}°`;
 });
 
 const renderDisplayModes = ({ rearDisplay, dualScreen }) => {
@@ -263,15 +295,20 @@ const renderDisplayModes = ({ rearDisplay, dualScreen }) => {
   els.dualScreen.textContent = dualScreen;
 };
 
-renderDisplayModes(await Foldable.getDisplayModes());
-await Foldable.addListener('displayModeChange', (modes) => {
-  console.log(TAG, `displayModeChange: ${JSON.stringify(modes)}`);
-  renderDisplayModes(modes);
+await attempt('getDisplayModes()', async () => {
+  let events = 0;
+  await Foldable.addListener('displayModeChange', (modes) => {
+    events++;
+    console.log(TAG, `displayModeChange: ${JSON.stringify(modes)}`);
+    renderDisplayModes(modes);
+  });
+  const modes = await Foldable.getDisplayModes();
+  if (events === 0) renderDisplayModes(modes);
 });
 
 $('rear').addEventListener('click', async () => {
-  const { rearDisplay } = await Foldable.getDisplayModes();
   try {
+    const { rearDisplay } = await Foldable.getDisplayModes();
     await (rearDisplay === 'active' ? Foldable.stopRearDisplay() : Foldable.startRearDisplay());
   } catch (err) {
     console.error(TAG, 'rear display:', err?.message ?? err);
@@ -283,8 +320,8 @@ const coverPage = `data:text/html,${encodeURIComponent(
 )}`;
 
 $('dual').addEventListener('click', async () => {
-  const { dualScreen } = await Foldable.getDisplayModes();
   try {
+    const { dualScreen } = await Foldable.getDisplayModes();
     await (dualScreen === 'active' ? Foldable.stopDualScreen() : Foldable.startDualScreen({ url: coverPage }));
   } catch (err) {
     console.error(TAG, 'dual screen:', err?.message ?? err);
@@ -293,20 +330,20 @@ $('dual').addEventListener('click', async () => {
 
 console.log(TAG, 'booting, calling getFoldState()');
 
-try {
+await attempt('getFoldState()', async () => {
+  let events = 0;
+  await Foldable.addListener('foldStateChange', (fold) => {
+    events++;
+    console.log(TAG, 'foldStateChange:', describe(fold));
+    render(fold);
+    logFold(fold);
+  });
+  console.log(TAG, 'listener registered');
+
   const initial = await Foldable.getFoldState();
   console.log(TAG, 'getFoldState() resolved:', describe(initial));
-  render(initial);
-} catch (err) {
-  console.error(TAG, 'getFoldState() rejected:', err?.message ?? err);
-}
-
-await Foldable.addListener('foldStateChange', (fold) => {
-  console.log(TAG, 'foldStateChange:', describe(fold));
-  render(fold);
-  logFold(fold);
+  if (events === 0) render(initial);
 });
-console.log(TAG, 'listener registered');
 
 function readRotation() {
   const o = screen.orientation;
@@ -323,7 +360,8 @@ screen.orientation?.addEventListener('change', () => {
   const { angle, type } = renderRotation();
   console.log(TAG, `orientationchange: angle=${angle} type=${type} window=${window.innerWidth}x${window.innerHeight}`);
 
-  Foldable.getFoldState().then((fold) => {
+  void attempt('getFoldState()', async () => {
+    const fold = await Foldable.getFoldState();
     console.log(TAG, `  after rotation → ${describe(fold)}`);
     render(fold);
   });

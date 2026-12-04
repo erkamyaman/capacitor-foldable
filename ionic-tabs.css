@@ -70,8 +70,16 @@
   --padding-start: env(safe-area-inset-left);
 }
 
+.vertical-bars-leading ion-content:dir(rtl) {
+  --padding-start: env(safe-area-inset-right);
+}
+
 .vertical-bars-trailing ion-content {
   --padding-end: env(safe-area-inset-right);
+}
+
+.vertical-bars-trailing ion-content:dir(rtl) {
+  --padding-end: env(safe-area-inset-left);
 }
 
 .foldable-keyboard-open ion-tab-bar,

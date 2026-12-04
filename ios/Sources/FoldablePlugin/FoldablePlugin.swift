@@ -101,6 +101,7 @@ public class FoldablePlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func getSizeClass(_ call: CAPPluginCall) {
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
+            self.observeChanges()
             call.resolve(self.currentSizeClass())
         }
     }
@@ -117,6 +118,7 @@ public class FoldablePlugin: CAPPlugin, CAPBridgedPlugin {
             if let last = self.lastBarPlacement, !(last as NSDictionary).isEqual(to: placement) {
                 self.barPlacementNeedsResend = true
                 self.notifyBarPlacementAfterSettling()
+                self.notifyLayoutAfterSettling()
             }
             call.resolve(placement)
         }
@@ -187,14 +189,15 @@ public class FoldablePlugin: CAPPlugin, CAPBridgedPlugin {
             queue: .main
         ) { [weak self] _ in
             self?.notifyFoldStateNowAndAfterSettling()
-            self?.notifySizeClassIfChanged()
+            self?.notifySizeClassNowAndAfterSettling()
             self?.notifyBarPlacementAfterSettling()
             self?.notifyLayoutAfterSettling()
         }
 
+        lastSizeClass = currentSizeClass()
+
         guard #available(iOS 17.0, *) else { return }
 
-        lastSizeClass = currentSizeClass()
         MainActor.assumeIsolated {
             var traits: [UITrait] = [UITraitHorizontalSizeClass.self, UITraitVerticalSizeClass.self]
             #if canImport(UIKit, _underlyingVersion: 9127.0.85) && !targetEnvironment(macCatalyst)
@@ -203,7 +206,7 @@ public class FoldablePlugin: CAPPlugin, CAPBridgedPlugin {
             }
             #endif
             _ = view.registerForTraitChanges(traits) { [weak self] (_: UIView, _: UITraitCollection) in
-                self?.notifySizeClassIfChanged()
+                self?.notifySizeClassNowAndAfterSettling()
                 self?.notifyFoldStateNowAndAfterSettling()
                 self?.notifyBarPlacementAfterSettling()
                 self?.notifyLayoutAfterSettling()
@@ -284,6 +287,13 @@ public class FoldablePlugin: CAPPlugin, CAPBridgedPlugin {
 
         lastFoldState = foldState
         notifyListeners("foldStateChange", data: foldState)
+    }
+
+    private func notifySizeClassNowAndAfterSettling() {
+        notifySizeClassIfChanged()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
+            self?.notifySizeClassIfChanged()
+        }
     }
 
     private func notifySizeClassIfChanged() {

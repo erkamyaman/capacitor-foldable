@@ -20,8 +20,11 @@ export const sizeClasses = {
     const display = stage.querySelector('#display');
     const readout = stage.querySelector('#readout');
 
+    let renders = 0;
     const show = async (sizeClass) => {
+      const id = ++renders;
       const { activeDisplay } = await Foldable.getFoldState();
+      if (stopped || id !== renders) return;
       display.textContent =
         activeDisplay === 'outer' || sizeClass.horizontal === 'compact' ? 'outer display' : 'inner display';
       readout.innerHTML = `
@@ -34,11 +37,26 @@ export const sizeClasses = {
     };
 
     let handle;
+    let stopped = false;
+    let events = 0;
     void (async () => {
-      await show(await Foldable.getSizeClass());
-      handle = await Foldable.addListener('sizeClassChange', (next) => void show(next));
+      const added = await Foldable.addListener('sizeClassChange', (next) => {
+        events++;
+        void show(next);
+      });
+      if (stopped) {
+        void added.remove();
+        return;
+      }
+      handle = added;
+      const seen = events;
+      const initial = await Foldable.getSizeClass();
+      if (!stopped && events === seen) await show(initial);
     })();
 
-    return () => void handle?.remove();
+    return () => {
+      stopped = true;
+      void handle?.remove();
+    };
   },
 };

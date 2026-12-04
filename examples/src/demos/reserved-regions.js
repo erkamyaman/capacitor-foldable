@@ -12,12 +12,14 @@ export const reservedRegions = {
 
   run(stage, Foldable) {
     stage.innerHTML = `
-      <div class="card"><ul id="list" class="readout"></ul></div>
+      <div class="card"><dl id="list" class="readout"></dl></div>
       <p class="hint">Regions are drawn over the page in place.</p>
     `;
 
     const list = stage.querySelector('#list');
     const drawn = [];
+    let stopped = false;
+    let renders = 0;
 
     const clear = () => {
       for (const node of drawn) node.remove();
@@ -25,7 +27,9 @@ export const reservedRegions = {
     };
 
     const render = async () => {
+      const id = ++renders;
       const { regions } = await Foldable.getReservedRegions();
+      if (stopped || id !== renders) return;
       clear();
 
       list.innerHTML = regions.length
@@ -57,11 +61,17 @@ export const reservedRegions = {
 
     let handle;
     void (async () => {
+      const added = await Foldable.addListener('foldStateChange', () => void render());
+      if (stopped) {
+        void added.remove();
+        return;
+      }
+      handle = added;
       await render();
-      handle = await Foldable.addListener('foldStateChange', () => void render());
     })();
 
     return () => {
+      stopped = true;
       clear();
       void handle?.remove();
     };

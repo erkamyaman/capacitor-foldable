@@ -56,12 +56,26 @@ export const hingeAngle = {
     };
 
     let handle;
+    let stopped = false;
+    let events = 0;
     void (async () => {
+      const added = await Foldable.addListener('hingeAngleChange', (event) => {
+        events++;
+        void show(event.angle);
+      });
+      if (stopped) {
+        void added.remove();
+        return;
+      }
+      handle = added;
+      const seen = events;
       const { angle } = await Foldable.getHingeAngle();
-      await show(angle);
-      handle = await Foldable.addListener('hingeAngleChange', (event) => void show(event.angle));
+      if (!stopped && events === seen) await show(angle);
     })();
 
-    return () => void handle?.remove();
+    return () => {
+      stopped = true;
+      void handle?.remove();
+    };
   },
 };
