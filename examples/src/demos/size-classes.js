@@ -20,8 +20,11 @@ export const sizeClasses = {
     const display = stage.querySelector('#display');
     const readout = stage.querySelector('#readout');
 
+    let renders = 0;
     const show = async (sizeClass) => {
+      const id = ++renders;
       const { activeDisplay } = await Foldable.getFoldState();
+      if (stopped || id !== renders) return;
       display.textContent =
         activeDisplay === 'outer' || sizeClass.horizontal === 'compact' ? 'outer display' : 'inner display';
       readout.innerHTML = `

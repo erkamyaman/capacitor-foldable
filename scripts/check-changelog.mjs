@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 export function hasChangelogEntry(text, version) {
   const escaped = version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return new RegExp(`^## ${escaped} \\(\\d{4}-\\d{2}-\\d{2}\\)$`, 'm').test(text);
+  return new RegExp(`^## ${escaped} \\(\\d{4}-\\d{2}-\\d{2}\\)[ \\t]*$`, 'm').test(text);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
