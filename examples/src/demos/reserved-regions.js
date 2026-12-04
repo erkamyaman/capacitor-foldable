@@ -19,6 +19,7 @@ export const reservedRegions = {
     const list = stage.querySelector('#list');
     const drawn = [];
     let stopped = false;
+    let renders = 0;
 
     const clear = () => {
       for (const node of drawn) node.remove();
@@ -26,8 +27,9 @@ export const reservedRegions = {
     };
 
     const render = async () => {
+      const id = ++renders;
       const { regions } = await Foldable.getReservedRegions();
-      if (stopped) return;
+      if (stopped || id !== renders) return;
       clear();
 
       list.innerHTML = regions.length

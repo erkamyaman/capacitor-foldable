@@ -184,13 +184,15 @@ const renderSizeClass = ({ horizontal, vertical }) => {
 };
 
 await attempt('getSizeClass()', async () => {
+  let events = 0;
   await Foldable.addListener('sizeClassChange', (next) => {
+    events++;
     console.log(TAG, `sizeClassChange: ${JSON.stringify(next)}`);
     renderSizeClass(next);
   });
   const sizeClass = await Foldable.getSizeClass();
   console.log(TAG, `getSizeClass() → ${JSON.stringify(sizeClass)}`);
-  renderSizeClass(sizeClass);
+  if (events === 0) renderSizeClass(sizeClass);
 });
 
 const renderBarPlacement = ({ verticalBarEdge }) => {
@@ -198,13 +200,15 @@ const renderBarPlacement = ({ verticalBarEdge }) => {
 };
 
 await attempt('getBarPlacement()', async () => {
+  let events = 0;
   await Foldable.addListener('barPlacementChange', (next) => {
+    events++;
     console.log(TAG, `barPlacementChange: ${JSON.stringify(next)}`);
     renderBarPlacement(next);
   });
   const barPlacement = await Foldable.getBarPlacement();
   console.log(TAG, `getBarPlacement() → ${JSON.stringify(barPlacement)}`);
-  renderBarPlacement(barPlacement);
+  if (events === 0) renderBarPlacement(barPlacement);
 });
 
 const renderRegions = async () => {
@@ -270,7 +274,9 @@ await attempt('getHingeAngle()', async () => {
     document.documentElement.classList.toggle('folding', folding);
   });
 
+  let events = 0;
   await Foldable.addListener('hingeAngleChange', async (event) => {
+    events++;
     els.angle.textContent = `${event.angle.toFixed(2)}°`;
     drawHistory(event.angle);
     const { status: next } = await Foldable.getHingeAngle();
@@ -278,8 +284,9 @@ await attempt('getHingeAngle()', async () => {
   });
 
   const { angle, status } = await Foldable.getHingeAngle();
-  els.hingeStatus.textContent = status ?? '—';
   console.log(TAG, `getHingeAngle() → ${angle}`);
+  if (events > 0) return;
+  els.hingeStatus.textContent = status ?? '—';
   els.angle.textContent = angle === null ? 'no sensor' : `${angle.toFixed(2)}°`;
 });
 
@@ -289,11 +296,14 @@ const renderDisplayModes = ({ rearDisplay, dualScreen }) => {
 };
 
 await attempt('getDisplayModes()', async () => {
+  let events = 0;
   await Foldable.addListener('displayModeChange', (modes) => {
+    events++;
     console.log(TAG, `displayModeChange: ${JSON.stringify(modes)}`);
     renderDisplayModes(modes);
   });
-  renderDisplayModes(await Foldable.getDisplayModes());
+  const modes = await Foldable.getDisplayModes();
+  if (events === 0) renderDisplayModes(modes);
 });
 
 $('rear').addEventListener('click', async () => {
@@ -321,7 +331,9 @@ $('dual').addEventListener('click', async () => {
 console.log(TAG, 'booting, calling getFoldState()');
 
 await attempt('getFoldState()', async () => {
+  let events = 0;
   await Foldable.addListener('foldStateChange', (fold) => {
+    events++;
     console.log(TAG, 'foldStateChange:', describe(fold));
     render(fold);
     logFold(fold);
@@ -330,7 +342,7 @@ await attempt('getFoldState()', async () => {
 
   const initial = await Foldable.getFoldState();
   console.log(TAG, 'getFoldState() resolved:', describe(initial));
-  render(initial);
+  if (events === 0) render(initial);
 });
 
 function readRotation() {

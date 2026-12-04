@@ -1,5 +1,13 @@
 # Changelog
 
+## 9.1.1 (unreleased)
+
+- `installFoldablePolyfill()`: a failed install also removes the classes and CSS variables it already set on `<html>`, so a retry starts clean.
+- Android: a second `startRearDisplay()` or `startDualScreen()` while one is pending rejects instead of starting twice, so a stop during the start always takes effect.
+- Examples: a late first reply no longer overwrites a newer event in the demos and the example app.
+- Releases: a failed `dist-tags.latest` lookup fails the publish instead of falling back to `latest`, and a release needs a dated `## <version> (YYYY-MM-DD)` heading.
+- Build: `npm run build` restores `docs/api.md` when docgen fails on Windows too.
+
 ## 9.1.0 (2026-12-04)
 
 - **iOS: `activeDisplay` comes from the screen the app is on.** It read `outer` whenever iOS reported no fold region, so on an iPhone Duo where `getReservedRegions()` comes back empty (#33) the open phone counted as closed and `installFoldablePolyfill()` dropped the fold. It now goes by the size of the current screen, and only falls back to the fold region and the hinge when the view has no window.

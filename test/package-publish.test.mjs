@@ -5,7 +5,7 @@ import { publish } from '../scripts/publish.mjs';
 
 const name = '@erkamyaman/capacitor-foldable';
 
-function fakeNpm({ published = [], latest = '', failPublish = false } = {}) {
+function fakeNpm({ published = [], latest = '', failPublish = false, viewError = 'npm error code E404' } = {}) {
   const calls = [];
   const run = (args) => {
     calls.push(args);
@@ -14,7 +14,7 @@ function fakeNpm({ published = [], latest = '', failPublish = false } = {}) {
       return published.includes(version) ? { status: 0, stdout: `${version}\n` } : { status: 1, stdout: '' };
     }
     if (args[0] === 'view') {
-      return latest ? { status: 0, stdout: `${latest}\n` } : { status: 1, stdout: '' };
+      return latest ? { status: 0, stdout: `${latest}\n` } : { status: 1, stdout: '', stderr: viewError };
     }
     return { status: failPublish ? 1 : 0, stdout: '' };
   };
@@ -52,4 +52,16 @@ test('ignoreScripts is passed on to npm publish', () => {
 test('a failed publish throws', () => {
   const npm = fakeNpm({ failPublish: true });
   assert.throws(() => publish({ ...options, run: npm.run }), /npm publish failed/);
+});
+
+test('a registry with no latest yet publishes as latest', () => {
+  const npm = fakeNpm();
+  publish({ ...options, run: npm.run });
+  assert.equal(npm.publishes()[0][2], 'latest');
+});
+
+test('a failed latest lookup throws instead of guessing latest', () => {
+  const npm = fakeNpm({ viewError: 'npm error code ETIMEDOUT' });
+  assert.throws(() => publish({ ...options, run: npm.run }), /could not read dist-tags.latest/);
+  assert.equal(npm.publishes().length, 0);
 });
