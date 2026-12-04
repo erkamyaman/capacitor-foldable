@@ -19,7 +19,9 @@ function packedFiles() {
     cwd: root,
     encoding: 'utf8',
   });
-  return new Set(JSON.parse(out)[0].files.map((file) => file.path));
+  const parsed = JSON.parse(out);
+  const [entry] = Array.isArray(parsed) ? parsed : Object.values(parsed);
+  return new Set(entry.files.map((file) => file.path));
 }
 
 test('the built package loads through its import condition', async () => {
