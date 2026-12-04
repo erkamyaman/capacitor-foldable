@@ -170,3 +170,12 @@ test('an initial reply with no event before it is still applied', async () => {
 
   assert.ok(h.classes.has('device-posture-folded'));
 });
+
+test('the camera on the outer display still lifts the side tab bar', async () => {
+  const h = await boot({ width: 678, height: 466 });
+  await h.mod.install(h.plugin);
+  h.emit('foldStateChange', { ...flat, activeDisplay: 'outer', cameraBounds: [{ x: 630, y: 420, width: 37, height: 37 }] });
+  await settle();
+
+  assert.equal(h.variables.get('--vertical-tab-bar-bottom'), '61px');
+});

@@ -1,7 +1,9 @@
 # Changelog
 
-## 9.0.2 (unreleased)
+## 9.1.0 (2026-12-04)
 
+- **iOS: `activeDisplay` comes from the screen the app is on.** It read `outer` whenever iOS reported no fold region, so on an iPhone Duo where `getReservedRegions()` comes back empty (#33) the open phone counted as closed and `installFoldablePolyfill()` dropped the fold. It now goes by the size of the current screen, and only falls back to the fold region and the hinge when the view has no window.
+- **`installFoldablePolyfill()`: the side tab bar clears the outer display's camera again.** Since 8.4.1 the polyfill ignored the whole fold on the outer display, `cameraBounds` included, so `--vertical-tab-bar-bottom` stayed at 24px and the camera covered the last tab of a vertical `ion-tab-bar` in landscape. The camera bounds now apply on both displays.
 - **A whole-repository audit for bugs that hide in state.** Every file was read for implicit state machines, in the way Tobi Lütke describes: list the machines, model the risky ones in TLA+, and check the model against the code. The models were checked with [everystate](https://github.com/mattzcarey/everystate) by @mattzcarey, and most fixes below come with a test that failed before it. The native Android and iOS changes could not be built or run here. No API changes.
   - **`installFoldablePolyfill()` can be retried after it fails.** A failed install (for example the bridge not ready yet) was remembered forever and left its listeners behind. It now removes them and the next call starts over.
   - **`installFoldablePolyfill({ ionicKeyboard: true })` works after a plain call.** The option was dropped when the polyfill was already installed. It now takes over the keyboard once, whichever call asks first.

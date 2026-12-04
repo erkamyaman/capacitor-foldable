@@ -83,6 +83,7 @@ async function run(plugin: FoldablePlugin, undo: (() => unknown)[]): Promise<voi
   const track = (handle: PluginListenerHandle) => undo.push(() => handle.remove());
 
   let fold: FoldState | null = null;
+  let cameras: NonNullable<FoldState['cameraBounds']> = [];
   const currentSegments = () => splitViewport(fold, window.innerWidth, window.innerHeight);
 
   if (!('Viewport' in window)) {
@@ -116,14 +117,12 @@ async function run(plugin: FoldablePlugin, undo: (() => unknown)[]): Promise<voi
       else root.style.removeProperty(name);
     }
     for (const name of FOLD_CLASSES) root.classList.toggle(name, name === foldCss.className);
-    root.style.setProperty(
-      '--vertical-tab-bar-bottom',
-      `${verticalTabBarBottom(fold?.cameraBounds ?? [], window.innerHeight)}px`,
-    );
+    root.style.setProperty('--vertical-tab-bar-bottom', `${verticalTabBarBottom(cameras, window.innerHeight)}px`);
   };
 
   const apply = (next: FoldState) => {
     fold = next.activeDisplay === 'outer' ? null : next;
+    cameras = next.cameraBounds ?? [];
     posture?.update(postureOf(fold));
     applyCss();
 
