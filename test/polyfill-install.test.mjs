@@ -40,6 +40,21 @@ test('a rejected install can be retried without double-registering listeners', a
   assert.deepEqual(registered(h), { foldStateChange: 1, barPlacementChange: 1, resize: 1 });
 });
 
+test('a failed install removes the classes and variables it already applied', async () => {
+  const h = await boot();
+  h.plugin.getBarPlacement = async () => {
+    h.emit('foldStateChange', folded);
+    h.emit('foldingChange', { folding: true });
+    throw new Error('not yet');
+  };
+
+  await assert.rejects(h.mod.install(h.plugin), /not yet/);
+  await new Promise((resolve) => setTimeout(resolve, 350));
+
+  assert.deepEqual([...h.classes], []);
+  assert.deepEqual([...h.variables.keys()], []);
+});
+
 test('a failure in the bar placement read is retried the same way', async () => {
   const h = await boot();
   let fail = true;

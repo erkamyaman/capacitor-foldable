@@ -3,7 +3,8 @@ package io.github.erkamyaman.foldable
 internal class SessionSlot<T : Any> {
     var current: T? = null
         private set
-    private var pending = false
+    var pending = false
+        private set
     private var stopRequested = false
 
     fun begin() {

@@ -85,4 +85,17 @@ class SessionSlotTest {
         slot.begin()
         assertTrue(slot.started("a"))
     }
+
+    @Test
+    fun pendingLastsFromBeginUntilTheStartSettles() {
+        val slot = SessionSlot<String>()
+        assertFalse(slot.pending)
+        slot.begin()
+        assertTrue(slot.pending)
+        slot.started("a")
+        assertFalse(slot.pending)
+        slot.begin()
+        slot.ended(null)
+        assertFalse(slot.pending)
+    }
 }

@@ -46,6 +46,7 @@ class DisplayModes(private val activity: Activity) {
 
     fun startRearDisplay(onStarted: () -> Unit, onEnded: (Throwable?) -> Unit) {
         if (rearDisplay.current != null) return onStarted()
+        if (rearDisplay.pending) return onEnded(IllegalStateException("Rear display mode is already starting."))
 
         val area = rearDisplayArea ?: return onEnded(null)
 
@@ -86,6 +87,7 @@ class DisplayModes(private val activity: Activity) {
             return
         }
 
+        if (dualScreen.pending) return onEnded(IllegalStateException("Dual-screen mode is already starting."))
         val area = rearDisplayArea ?: return onEnded(null)
 
         dualScreen.begin()

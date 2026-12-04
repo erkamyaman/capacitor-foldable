@@ -12,6 +12,7 @@
   - Releases: a failed publish to one registry can be finished by re-running the job, a version already on a registry is skipped, and a release fails if `CHANGELOG.md` has no entry for its version.
   - Docs: the hinge-avoidance example handles vertical hinges, and `startRearDisplay()` is described as it behaves.
   - Example app: it subscribes before it reads, one failed call at start-up no longer aborts the rest, its event and submitted lists keep the last 50 entries, and its Android instrumented test checks the real application id. The README says to build the plugin at the repo root first.
+  - Review follow-ups: a failed `installFoldablePolyfill()` also removes the classes and CSS variables it already set on `<html>`; on Android a second `startRearDisplay()` or `startDualScreen()` while one is pending rejects instead of starting twice; the example app no longer lets a late first reply overwrite a newer event; a failed `dist-tags.latest` lookup fails the publish instead of falling back to `latest`; and a release needs a dated `## <version> (YYYY-MM-DD)` heading.
 
 ## 7.0.3 (2026-09-23)
 
