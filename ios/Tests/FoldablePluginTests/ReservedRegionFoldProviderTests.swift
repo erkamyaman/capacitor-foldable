@@ -245,4 +245,15 @@ class ReservedRegionFoldProviderTests: XCTestCase {
 
         XCTAssertEqual((implementation.getReservedRegions(in: view)["regions"] as? [Any])?.count, 0)
     }
+
+    func testEmptyRegionsOnTheInnerScreenReportTheInnerDisplay() {
+        let fold = nativeFoldOf(regions: [], hingeStatus: .fullyOpen, hingeAngle: 180, screenSize: CGSize(width: 669, height: 951))
+
+        XCTAssertEqual(fold.activeDisplay, "inner")
+    }
+
+    func testTheOuterScreenReportsTheOuterDisplayInEitherOrientation() {
+        XCTAssertEqual(nativeFoldOf(regions: [], hingeStatus: .closed, screenSize: CGSize(width: 466, height: 678)).activeDisplay, "outer")
+        XCTAssertEqual(nativeFoldOf(regions: [], hingeStatus: nil, screenSize: CGSize(width: 678, height: 466)).activeDisplay, "outer")
+    }
 }

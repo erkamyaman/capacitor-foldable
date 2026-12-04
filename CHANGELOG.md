@@ -1,5 +1,10 @@
 # Changelog
 
+## 8.6.0 (2026-12-04)
+
+- **iOS: `activeDisplay` comes from the screen the app is on.** It read `outer` whenever iOS reported no fold region, so on an iPhone Duo where `getReservedRegions()` comes back empty (#33) the open phone counted as closed and `installFoldablePolyfill()` dropped the fold. It now goes by the size of the current screen, and only falls back to the fold region and the hinge when the view has no window.
+- **`installFoldablePolyfill()`: the side tab bar clears the outer display's camera again.** Since 8.4.1 the polyfill ignored the whole fold on the outer display, `cameraBounds` included, so `--vertical-tab-bar-bottom` stayed at 24px and the camera covered the last tab of a vertical `ion-tab-bar` in landscape. The camera bounds now apply on both displays.
+
 ## 8.5.5 (2026-11-30)
 
 - **iOS: `getReservedRegions()` and `getFoldState()` no longer get stuck on an empty fold while iOS reports one.** The plugin decided whether the device had a fold from the view it set up at launch. If that setup missed the view, every call read as a phone without a fold until the app restarted. It now checks the view on each call, and sets itself up on the first call if launch missed it. Thanks @craigstanton for the report (#33).

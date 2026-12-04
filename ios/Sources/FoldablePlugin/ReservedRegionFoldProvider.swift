@@ -47,7 +47,8 @@ struct ReservedRegionFoldProvider: FoldProvider {
         return nativeFoldOf(
             regions: source.reservedRegions(in: view),
             hingeStatus: source.hingeStatus,
-            hingeAngle: source.hingeAngle
+            hingeAngle: source.hingeAngle,
+            screenSize: view.window?.windowScene?.screen.bounds.size
         )
     }
 
@@ -117,10 +118,13 @@ final class ReservedRegionWatcher: UIView {
 /// UIKit updates the hinge status lazily, so the angle decides when it disagrees.
 private let foldedAngles = 20.0...160.0
 
+private let innerDisplayShortSide: CGFloat = 560
+
 func nativeFoldOf(
     regions: [ReservedRegion],
     hingeStatus: HingeStatus?,
-    hingeAngle: Double? = nil
+    hingeAngle: Double? = nil,
+    screenSize: CGSize? = nil
 ) -> NativeFold {
     // UIKit can keep reporting `closed` while the phone is already open, so the
     // angle wins wherever it is known.
@@ -150,6 +154,10 @@ func nativeFoldOf(
     fold.cameraBounds = regions.filter { $0.kind == .occlusion && $0.isActive }.map { $0.frame }
     fold.regions = regions
     let onInnerDisplay = regions.contains { $0.kind == .division }
-    fold.activeDisplay = hingeStatus.map { _ in isClosed || !onInnerDisplay ? "outer" : "inner" }
+    if let size = screenSize, size.width > 0, size.height > 0 {
+        fold.activeDisplay = min(size.width, size.height) >= innerDisplayShortSide ? "inner" : "outer"
+    } else {
+        fold.activeDisplay = hingeStatus.map { _ in isClosed || !onInnerDisplay ? "outer" : "inner" }
+    }
     return fold
 }
