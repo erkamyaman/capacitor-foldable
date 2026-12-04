@@ -5,10 +5,16 @@ Tabletop (video on top, controls below) or book (list on the left, detail on the
 const { posture } = await Foldable.getFoldState(); // 'flat' | 'tabletop' | 'book'
 ```
 
-Keep content out of the hinge:
+Keep content out of the hinge, here by starting it after the hinge. `occludedBounds` is only present on Android when the hinge has a physical gap, and its edge depends on `hingeOrientation`:
 ```typescript
+const { hingeOrientation, occludedBounds } = await Foldable.getFoldState();
+
 if (occludedBounds) {
-  el.style.marginTop = `${occludedBounds.y + occludedBounds.height}px`;
+  if (hingeOrientation === 'vertical') {
+    el.style.marginLeft = `${occludedBounds.x + occludedBounds.width}px`;
+  } else {
+    el.style.marginTop = `${occludedBounds.y + occludedBounds.height}px`;
+  }
 }
 ```
 

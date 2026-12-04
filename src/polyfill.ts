@@ -1,4 +1,4 @@
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, type PluginListenerHandle } from '@capacitor/core';
 
 import { BAR_CLASSES, barClassFor, CSS_CLASSES, cssFor } from './css';
 import type { BarPlacement, FoldablePlugin, FoldState } from './definitions';
@@ -52,11 +52,20 @@ let installation: Promise<void> | null = null;
 export function install(plugin: FoldablePlugin): Promise<void> {
   if (!Capacitor.isNativePlatform()) return Promise.resolve();
 
-  installation ??= run(plugin);
+  if (!installation) {
+    const undo: (() => unknown)[] = [];
+    installation = run(plugin, undo).catch(async (error) => {
+      installation = null;
+      await Promise.all(undo.map(async (fn) => fn())).catch(() => undefined);
+      throw error;
+    });
+  }
   return installation;
 }
 
-async function run(plugin: FoldablePlugin): Promise<void> {
+async function run(plugin: FoldablePlugin, undo: (() => unknown)[]): Promise<void> {
+  const track = (handle: PluginListenerHandle) => undo.push(() => handle.remove());
+
   let fold: FoldState | null = null;
   const currentSegments = () => splitViewport(fold, window.innerWidth, window.innerHeight);
 
@@ -79,7 +88,10 @@ async function run(plugin: FoldablePlugin): Promise<void> {
   const root = document.documentElement;
   let variables: string[] = [];
 
+  let live = true;
+
   const applyCss = () => {
+    if (!live) return;
     const css = cssFor(currentSegments(), postureOf(fold));
     for (const name of variables) root.style.removeProperty(name);
     variables = Object.keys(css.variables);
@@ -93,14 +105,39 @@ async function run(plugin: FoldablePlugin): Promise<void> {
     applyCss();
   };
 
+  undo.push(() => {
+    live = false;
+    for (const name of variables) root.style.removeProperty(name);
+    for (const name of [...CSS_CLASSES, ...BAR_CLASSES]) root.classList.remove(name);
+  });
+
   const applyBars = ({ verticalBarEdge }: BarPlacement) => {
     const active = barClassFor(verticalBarEdge);
     for (const name of BAR_CLASSES) root.classList.toggle(name, name === active);
   };
 
   window.addEventListener('resize', applyCss);
-  await plugin.addListener('foldStateChange', apply);
-  await plugin.addListener('barPlacementChange', applyBars);
-  apply(await plugin.getFoldState());
-  applyBars(await plugin.getBarPlacement());
+  undo.push(() => window.removeEventListener('resize', applyCss));
+
+  let foldEvents = 0;
+  let barEvents = 0;
+  track(
+    await plugin.addListener('foldStateChange', (next) => {
+      foldEvents++;
+      apply(next);
+    }),
+  );
+  track(
+    await plugin.addListener('barPlacementChange', (next) => {
+      barEvents++;
+      applyBars(next);
+    }),
+  );
+
+  const seenFold = foldEvents;
+  const initialFold = await plugin.getFoldState();
+  if (foldEvents === seenFold) apply(initialFold);
+  const seenBars = barEvents;
+  const initialBars = await plugin.getBarPlacement();
+  if (barEvents === seenBars) applyBars(initialBars);
 }

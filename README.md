@@ -240,8 +240,9 @@ startRearDisplay() => Promise<void>
 ```
 
 Move the app to the outer display. Android asks the user to confirm first,
-and the promise resolves once the app has moved. Rejects when rear display
-mode is not `'available'`. Only on Android.
+and the promise resolves once the app has moved. Resolves at once when
+rear display mode is already `'active'`, and rejects when it is not
+`'available'`. Only on Android.
 
 **Since:** 7.0.0
 

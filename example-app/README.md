@@ -5,8 +5,12 @@ and comes with a very minimal shell for building an app.
 
 ### Running this example
 
-To run the provided example, you can use `npm start` command.
+The app imports the plugin from this repository, so build the plugin at the repo root first. Vite fails without the root `dist/`.
 
 ```bash
+npm install
+npm run build        # at the repo root: builds the plugin into dist/
+cd example-app
+npm install
 npm start
 ```

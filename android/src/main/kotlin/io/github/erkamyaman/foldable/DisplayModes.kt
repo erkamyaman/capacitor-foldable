@@ -29,8 +29,8 @@ class DisplayModes(private val activity: Activity) {
     private val controller = WindowAreaController.getOrCreate()
     private val executor = ContextCompat.getMainExecutor(activity)
     private var rearDisplayArea: WindowAreaInfo? = null
-    private var rearDisplaySession: WindowAreaSession? = null
-    private var dualScreenSession: WindowAreaSessionPresenter? = null
+    private val rearDisplay = SessionSlot<WindowAreaSession>()
+    private val dualScreen = SessionSlot<WindowAreaSessionPresenter>()
 
     fun statuses(): Flow<DisplayModeStatuses> =
         controller.windowAreaInfos
@@ -45,20 +45,31 @@ class DisplayModes(private val activity: Activity) {
             .distinctUntilChanged()
 
     fun startRearDisplay(onStarted: () -> Unit, onEnded: (Throwable?) -> Unit) {
+        if (rearDisplay.current != null) return onStarted()
+        if (rearDisplay.pending) return onEnded(IllegalStateException("Rear display mode is already starting."))
+
         val area = rearDisplayArea ?: return onEnded(null)
 
+        rearDisplay.begin()
         controller.transferActivityToWindowArea(
             area.token,
             activity,
             executor,
             object : WindowAreaSessionCallback {
+                private var own: WindowAreaSession? = null
+
                 override fun onSessionStarted(session: WindowAreaSession) {
-                    rearDisplaySession = session
+                    own = session
+                    if (!rearDisplay.started(session)) {
+                        session.close()
+                        onEnded(null)
+                        return
+                    }
                     onStarted()
                 }
 
                 override fun onSessionEnded(t: Throwable?) {
-                    rearDisplaySession = null
+                    rearDisplay.ended(own)
                     onEnded(t)
                 }
             }
@@ -66,32 +77,40 @@ class DisplayModes(private val activity: Activity) {
     }
 
     fun stopRearDisplay() {
-        rearDisplaySession?.close()
-        rearDisplaySession = null
+        rearDisplay.stop()?.close()
     }
 
     fun startDualScreen(createContent: (Context) -> View, onStarted: () -> Unit, onEnded: (Throwable?) -> Unit) {
-        dualScreenSession?.let { session ->
+        dualScreen.current?.let { session ->
             session.setContentView(createContent(session.context))
             onStarted()
             return
         }
 
+        if (dualScreen.pending) return onEnded(IllegalStateException("Dual-screen mode is already starting."))
         val area = rearDisplayArea ?: return onEnded(null)
 
+        dualScreen.begin()
         controller.presentContentOnWindowArea(
             area.token,
             activity,
             executor,
             object : WindowAreaPresentationSessionCallback {
+                private var own: WindowAreaSessionPresenter? = null
+
                 override fun onSessionStarted(session: WindowAreaSessionPresenter) {
-                    dualScreenSession = session
+                    own = session
+                    if (!dualScreen.started(session)) {
+                        session.close()
+                        onEnded(null)
+                        return
+                    }
                     session.setContentView(createContent(session.context))
                     onStarted()
                 }
 
                 override fun onSessionEnded(t: Throwable?) {
-                    dualScreenSession = null
+                    dualScreen.ended(own)
                     onEnded(t)
                 }
 
@@ -101,8 +120,7 @@ class DisplayModes(private val activity: Activity) {
     }
 
     fun stopDualScreen() {
-        dualScreenSession?.close()
-        dualScreenSession = null
+        dualScreen.stop()?.close()
     }
 
     private fun statusOf(area: WindowAreaInfo?, operation: WindowAreaCapability.Operation): String =
