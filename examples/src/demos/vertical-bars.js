@@ -73,14 +73,20 @@ export const verticalBars = {
 
     let handle;
     let stopped = false;
+    let events = 0;
     void (async () => {
-      const added = await Foldable.addListener('barPlacementChange', show);
+      const added = await Foldable.addListener('barPlacementChange', (next) => {
+        events++;
+        show(next);
+      });
       if (stopped) {
         void added.remove();
         return;
       }
       handle = added;
-      show(await Foldable.getBarPlacement());
+      const seen = events;
+      const initial = await Foldable.getBarPlacement();
+      if (!stopped && events === seen) show(initial);
     })();
 
     return () => {

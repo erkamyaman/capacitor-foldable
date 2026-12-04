@@ -105,7 +105,10 @@ async function run(plugin: FoldablePlugin, undo: (() => unknown)[]): Promise<voi
   const root = document.documentElement;
   let variables: string[] = [];
 
+  let live = true;
+
   const applyCss = () => {
+    if (!live) return;
     const css = cssFor(currentSegments(), postureOf(fold));
     for (const name of variables) root.style.removeProperty(name);
     variables = Object.keys(css.variables);
@@ -131,6 +134,12 @@ async function run(plugin: FoldablePlugin, undo: (() => unknown)[]): Promise<voi
     requestAnimationFrame(applyCss);
     setTimeout(applyCss, 300);
   };
+
+  undo.push(() => {
+    live = false;
+    for (const name of [...variables, ...FOLD_VARIABLES, '--vertical-tab-bar-bottom']) root.style.removeProperty(name);
+    for (const name of [...CSS_CLASSES, ...FOLD_CLASSES, ...BAR_CLASSES, 'folding']) root.classList.remove(name);
+  });
 
   const applyBars = ({ verticalBarEdge }: BarPlacement) => {
     const active = barClassFor(verticalBarEdge);

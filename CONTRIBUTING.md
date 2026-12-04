@@ -49,7 +49,7 @@ Releases are published by the `Publish` workflow when a GitHub release is publis
 1. Merge to `v8`.
 1. Publish a GitHub release whose tag is `v<version>`, for example `v8.5.6`.
 
-The workflow fails if the tag does not match `package.json`, or if `CHANGELOG.md` has no heading for the version. It then runs `npm run verify:web` and publishes to npmjs and to GitHub Packages. A registry that already has the version is skipped, so if one of the two publishes fails, use "Re-run failed jobs" to finish the other.
+The workflow fails if the tag does not match `package.json`, or if `CHANGELOG.md` has no dated `## <version> (YYYY-MM-DD)` heading for the version. It then runs `npm run verify:web` and publishes to npmjs and to GitHub Packages. A registry that already has the version is skipped, so if one of the two publishes fails, use "Re-run failed jobs" to finish the other.
 
 The npm tag is picked from the registry: a prerelease gets `next`, a stable release newer than the current `latest` gets `latest`, and any other stable release, such as a patch for an older major, gets `latest-<major>`.
 

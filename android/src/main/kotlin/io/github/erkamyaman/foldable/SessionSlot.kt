@@ -3,7 +3,8 @@ package io.github.erkamyaman.foldable
 internal class SessionSlot<T : Any> {
     var current: T? = null
         private set
-    private var pending = false
+    var pending = false
+        private set
     private var stopRequested = false
 
     fun begin() {
@@ -11,7 +12,6 @@ internal class SessionSlot<T : Any> {
         stopRequested = false
     }
 
-    /** `false` when a stop arrived while the start was pending: the caller closes the session. */
     fun started(session: T): Boolean {
         pending = false
         if (stopRequested) {
@@ -22,7 +22,6 @@ internal class SessionSlot<T : Any> {
         return true
     }
 
-    /** `true` when [session] was the live session. A start that never got a session owns nothing. */
     fun ended(session: T?): Boolean {
         if (session == null) {
             pending = false

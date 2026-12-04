@@ -8,7 +8,7 @@ const npm = (args, { inherit = false } = {}) =>
   spawnSync('npm', args, {
     encoding: 'utf8',
     shell: process.platform === 'win32',
-    stdio: inherit ? 'inherit' : ['ignore', 'pipe', 'ignore'],
+    stdio: inherit ? 'inherit' : ['ignore', 'pipe', 'pipe'],
   });
 
 export function publish({ name, version, registry, ignoreScripts = false, run = npm }) {
@@ -19,6 +19,9 @@ export function publish({ name, version, registry, ignoreScripts = false, run = 
     return 'skipped';
   }
   const current = run(['view', name, 'dist-tags.latest', flag]);
+  if (current.status !== 0 && !/E404|404 Not Found/.test(current.stderr ?? '')) {
+    throw new Error(`could not read dist-tags.latest for ${name} on ${registry}`);
+  }
   const latest = current.status === 0 ? current.stdout.trim() : '';
   const tag = pickTag(version, latest);
   const args = ['publish', '--tag', tag, flag, ...(ignoreScripts ? ['--ignore-scripts'] : [])];

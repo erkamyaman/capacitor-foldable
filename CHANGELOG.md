@@ -26,6 +26,7 @@
   - Examples: leaving a demo before its listener registered no longer leaves the listener (and the Android hinge sensor) running, the reserved regions demo no longer draws boxes after you leave it, and the demos subscribe before they read.
   - Examples: the vertical bars toggle keeps its state when you leave and come back, and one failed call at start-up no longer leaves the app blank or skips the other listeners and buttons.
   - Examples: the example app's event and submitted lists keep the last 50 entries, and its Android instrumented test checks the real application id. The READMEs say to build the plugin at the repo root first, and to add the Android platform before running on Android.
+  - Review follow-ups: a failed `installFoldablePolyfill()` also removes the classes and CSS variables it already set on `<html>`; on Android a second `startRearDisplay()` or `startDualScreen()` while one is pending rejects instead of starting twice; the demos and example app no longer let a late first reply overwrite a newer event; a failed `dist-tags.latest` lookup fails the publish instead of falling back to `latest`; a release needs a dated `## <version> (YYYY-MM-DD)` heading; and `npm run build` restores `docs/api.md` on Windows too.
 
 ## 8.6.0 (2026-12-04)
 
