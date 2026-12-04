@@ -1,6 +1,6 @@
 # Changelog
 
-## 9.1.1 (unreleased)
+## 9.1.1 (2026-12-04)
 
 - `installFoldablePolyfill()`: a failed install also removes the classes and CSS variables it already set on `<html>`, so a retry starts clean.
 - Android: a second `startRearDisplay()` or `startDualScreen()` while one is pending rejects instead of starting twice, so a stop during the start always takes effect.
