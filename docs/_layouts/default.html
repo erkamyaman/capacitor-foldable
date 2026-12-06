@@ -71,12 +71,9 @@
     <div class="wrap doc">
       <nav class="sidenav">
         <a href="{{ '/' | relative_url }}">Overview</a>
-        {% assign pages_nav = "iphone-duo|iPhone Duo,layout-tips|Layout tips,examples|Examples,api|API
-        reference,testing-android|Testing on Android,store-review|Store review" | split: "," %} {% for item in pages_nav
-        %}{% assign parts = item | split: "|" %}{% assign target = '/' | append: parts[0] | append: '.html' %}
-        <a href="{{ target | relative_url }}" {% if page.url="" ="target" %} class="active" {% endif %}
-          >{{ parts[1] }}</a
-        >
+        {% assign pages_nav = "iphone-duo|iPhone Duo,layout-tips|Layout tips,examples|Examples,api|API reference,testing-android|Testing on Android,store-review|Store review" | split: "," %}
+        {% for item in pages_nav %}{% assign parts = item | split: "|" %}{% assign target = '/' | append: parts[0] | append: '.html' %}
+        <a href="{{ target | relative_url }}"{% if page.url == target %} class="active"{% endif %}>{{ parts[1] }}</a>
         {% endfor %}
       </nav>
       <main class="content">{{ content }}</main>
