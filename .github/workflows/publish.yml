@@ -10,7 +10,7 @@ permissions:
   packages: write
 
 concurrency:
-  group: publish-${{ github.ref }}
+  group: publish-${{github.ref}}
   cancel-in-progress: false
 
 jobs:
