@@ -26,6 +26,9 @@ Fold state, posture, hinge angle, size classes and bar placement for foldable ph
 | --- | --- |
 | <img src="https://raw.githubusercontent.com/erkamyaman/capacitor-foldable/main/docs/images/ionic-before-open.png" width="360" alt="Ionic tab bar along the bottom of the open iPhone Duo"> | <img src="https://raw.githubusercontent.com/erkamyaman/capacitor-foldable/main/docs/images/ionic-after-open.png" width="360" alt="Ionic tab bar moved to the side on the open iPhone Duo"> |
 
+> [!IMPORTANT]
+> **No crypto token.** This project has no coin or token, and never will. Any token using its name or mine (for example on pump.fun) is not mine: I did not create it, I don't endorse it, and I take no money from it. Don't buy it.
+
 ## Install
 
 ```bash
