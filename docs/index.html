@@ -241,6 +241,11 @@ npx cap sync</code></pre>
             </tr>
           </table>
         </div>
+        <p>
+          On Capacitor 8 or 7, install with the npm tag in the table. A plain <code>npm install</code> gets the
+          Capacitor 9 line, and npm can install it without an error even though its <code>@capacitor/core</code> peer is
+          9.
+        </p>
         <pre><code>import { Foldable } from '@erkamyaman/capacitor-foldable';
 
 const { posture } = await Foldable.getFoldState(); // 'flat' | 'tabletop' | 'book'

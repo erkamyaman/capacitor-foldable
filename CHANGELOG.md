@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Docs: the README and the docs site say under the install table that Capacitor 8 and 7 apps need the `latest-8` or `latest-7` tag, since a plain `npm install` gets the Capacitor 9 line without an error (#42).
+
 ## 9.1.1 (2026-12-04)
 
 - `installFoldablePolyfill()`: a failed install also removes the classes and CSS variables it already set on `<html>`, so a retry starts clean.

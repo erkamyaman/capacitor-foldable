@@ -42,6 +42,8 @@ npx cap sync
 | v8.x      | v8.x   | `npm install @erkamyaman/capacitor-foldable@latest-8` | Size classes, plus iPhone Duo on Capacitor 8.5+ and iOS 27.1, built with any Xcode |
 | v7.x      | v7.x   | `npm install @erkamyaman/capacitor-foldable@latest-7` | Size classes only |
 
+On Capacitor 8 or 7, install with the tag in the table. A plain `npm install` gets the Capacitor 9 line, and npm can install it without an error even though its `@capacitor/core` peer is 9, so check that the plugin's major matches your `@capacitor/core` major.
+
 Android works on API 26+ and iOS on 16+, with any foldable Jetpack WindowManager supports. The web build is a stub that reports `flat`.
 
 ## Usage
