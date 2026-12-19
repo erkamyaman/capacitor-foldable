@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { barClassFor, cssFor, foldCssFor, verticalTabBarBottom } from '../src/css.ts';
+import { barClassFor, clipToViewport, cssFor, foldCssFor, verticalTabBarBottom } from '../src/css.ts';
 
 test('a vertical bar edge maps to its class, and no edge to none', () => {
   assert.equal(barClassFor('leading'), 'vertical-bars-leading');
@@ -85,4 +85,38 @@ test('fold margins become variables when the device reports them', () => {
 
   assert.equal(variables['--fold-margin-left'], '20px');
   assert.equal(variables['--fold-margin-right'], '20px');
+});
+
+test('the fold band is clipped to the viewport (#46)', () => {
+  // Pixel Fold emulator, inner display: the hinge in window coordinates starts above the
+  // web view and ends below it.
+  const viewport = { width: 842, height: 641 };
+  const { variables } = foldCssFor({ x: 421, y: -28, width: 0, height: 701 }, 'vertical', undefined, viewport);
+
+  assert.equal(variables['--fold-left'], '421px');
+  assert.equal(variables['--fold-width'], '0px');
+  assert.equal(variables['--fold-top'], '0px');
+  assert.equal(variables['--fold-height'], '641px');
+});
+
+test('a fold inside the viewport is unchanged, and one outside it collapses to its edge', () => {
+  const viewport = { width: 883, height: 740 };
+  assert.deepEqual(clipToViewport({ x: 0, y: 370, width: 883, height: 0 }, viewport), {
+    x: 0,
+    y: 370,
+    width: 883,
+    height: 0,
+  });
+  assert.deepEqual(clipToViewport({ x: 900, y: 0, width: 40, height: 740 }, viewport), {
+    x: 883,
+    y: 0,
+    width: 0,
+    height: 740,
+  });
+  // Without a usable viewport the bounds are used as reported.
+  const { variables } = foldCssFor({ x: 421, y: -28, width: 0, height: 701 }, 'vertical', undefined, {
+    width: 0,
+    height: 0,
+  });
+  assert.equal(variables['--fold-top'], '-28px');
 });

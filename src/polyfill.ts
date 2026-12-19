@@ -114,7 +114,10 @@ async function run(plugin: FoldablePlugin, undo: (() => unknown)[]): Promise<voi
     variables = Object.keys(css.variables);
     for (const name of variables) root.style.setProperty(name, css.variables[name]);
     for (const name of CSS_CLASSES) root.classList.toggle(name, css.classes.includes(name));
-    const foldCss = foldCssFor(fold?.hingeBounds, fold?.hingeOrientation, fold?.hingeMargins);
+    const foldCss = foldCssFor(fold?.hingeBounds, fold?.hingeOrientation, fold?.hingeMargins, {
+      width: window.innerWidth,
+      height: window.innerHeight,
+    });
     for (const name of FOLD_VARIABLES) {
       if (foldCss.variables[name]) root.style.setProperty(name, foldCss.variables[name]);
       else root.style.removeProperty(name);
