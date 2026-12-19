@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- New optional `ionic-overlays.css` keeps Ionic's centred overlays out of the fold: with a vertical fold, alerts, loading indicators, action sheets and card modals (from 768 x 600 up) go in the half where reading starts, mirrored in right-to-left layouts; with a horizontal fold, alerts and loading indicators go above it and action sheets below it (#45).
+
 ## 9.1.1 (2026-12-04)
 
 - `installFoldablePolyfill()`: a failed install also removes the classes and CSS variables it already set on `<html>`, so a retry starts clean.

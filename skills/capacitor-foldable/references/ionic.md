@@ -51,6 +51,16 @@ Call it once at startup with every option you want. If the app already installed
 
 It swallows Capacitor's raw keyboard events in the capture phase and puts a `foldable-keyboard-open` class on `<html>` only when something is genuinely focused. That class does nothing on its own: `ionic-tabs.css` carries the rule that hides the bar while the keyboard is up, so take both or neither. The `ios26` stylesheet does not carry that rule. Off by default, since it takes over those events.
 
+## Overlays and the crease
+
+Alerts, loading indicators, action sheets and card modals are centred on the screen, so with a vertical fold they sit right across the crease. An optional stylesheet moves them into one half:
+
+```typescript
+import '@erkamyaman/capacitor-foldable/ionic-overlays.css';
+```
+
+With a vertical fold they go in the half where reading starts (left in left-to-right layouts, right in right-to-left ones); card modals move only from 768 x 600 up, where Ionic shows them as cards. With a horizontal fold, alerts and loading indicators go above it and action sheets stay below it; a dialog taller than the half scrolls. It keys on `fold-vertical`, `fold-horizontal` and the `--fold-*` variables, so it does nothing without `installFoldablePolyfill()` and a fold.
+
 ## Two views of one screen
 
 If your app has two modes that are really one screen, swap the view in place rather than routing between tabs. Routing mounts a lazy page on every tap, which shows as a blank frame, and Ionic's page transition then slides the new page in sideways, which is very visible on a wide inner display.
