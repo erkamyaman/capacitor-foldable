@@ -66,20 +66,88 @@
   background: rgba(0, 0, 0, 0.08);
 }
 
+/* The bar strip is added to the page's own padding, not put in its place, so a
+   page with `.ion-padding` keeps its 16px. Footers get the same inset, or their
+   full-width buttons run under the strip. */
+
 .vertical-bars-leading ion-content {
   --padding-start: env(safe-area-inset-left);
+}
+
+.vertical-bars-leading ion-content.ion-padding,
+.vertical-bars-leading ion-content.ion-padding-horizontal,
+.vertical-bars-leading ion-content.ion-padding-start {
+  --padding-start: calc(var(--ion-padding, 16px) + env(safe-area-inset-left));
+}
+
+.vertical-bars-leading ion-footer {
+  padding-inline-start: env(safe-area-inset-left);
+}
+
+.vertical-bars-leading ion-footer.ion-padding,
+.vertical-bars-leading ion-footer.ion-padding-horizontal,
+.vertical-bars-leading ion-footer.ion-padding-start {
+  padding-inline-start: calc(var(--ion-padding, 16px) + env(safe-area-inset-left));
 }
 
 .vertical-bars-leading ion-content:dir(rtl) {
   --padding-start: env(safe-area-inset-right);
 }
 
+.vertical-bars-leading ion-content.ion-padding:dir(rtl),
+.vertical-bars-leading ion-content.ion-padding-horizontal:dir(rtl),
+.vertical-bars-leading ion-content.ion-padding-start:dir(rtl) {
+  --padding-start: calc(var(--ion-padding, 16px) + env(safe-area-inset-right));
+}
+
+.vertical-bars-leading ion-footer:dir(rtl) {
+  padding-inline-start: env(safe-area-inset-right);
+}
+
+.vertical-bars-leading ion-footer.ion-padding:dir(rtl),
+.vertical-bars-leading ion-footer.ion-padding-horizontal:dir(rtl),
+.vertical-bars-leading ion-footer.ion-padding-start:dir(rtl) {
+  padding-inline-start: calc(var(--ion-padding, 16px) + env(safe-area-inset-right));
+}
+
 .vertical-bars-trailing ion-content {
   --padding-end: env(safe-area-inset-right);
 }
 
+.vertical-bars-trailing ion-content.ion-padding,
+.vertical-bars-trailing ion-content.ion-padding-horizontal,
+.vertical-bars-trailing ion-content.ion-padding-end {
+  --padding-end: calc(var(--ion-padding, 16px) + env(safe-area-inset-right));
+}
+
+.vertical-bars-trailing ion-footer {
+  padding-inline-end: env(safe-area-inset-right);
+}
+
+.vertical-bars-trailing ion-footer.ion-padding,
+.vertical-bars-trailing ion-footer.ion-padding-horizontal,
+.vertical-bars-trailing ion-footer.ion-padding-end {
+  padding-inline-end: calc(var(--ion-padding, 16px) + env(safe-area-inset-right));
+}
+
 .vertical-bars-trailing ion-content:dir(rtl) {
   --padding-end: env(safe-area-inset-left);
+}
+
+.vertical-bars-trailing ion-content.ion-padding:dir(rtl),
+.vertical-bars-trailing ion-content.ion-padding-horizontal:dir(rtl),
+.vertical-bars-trailing ion-content.ion-padding-end:dir(rtl) {
+  --padding-end: calc(var(--ion-padding, 16px) + env(safe-area-inset-left));
+}
+
+.vertical-bars-trailing ion-footer:dir(rtl) {
+  padding-inline-end: env(safe-area-inset-left);
+}
+
+.vertical-bars-trailing ion-footer.ion-padding:dir(rtl),
+.vertical-bars-trailing ion-footer.ion-padding-horizontal:dir(rtl),
+.vertical-bars-trailing ion-footer.ion-padding-end:dir(rtl) {
+  padding-inline-end: calc(var(--ion-padding, 16px) + env(safe-area-inset-left));
 }
 
 .foldable-keyboard-open ion-tab-bar,
