@@ -22,13 +22,30 @@ export const FOLD_VARIABLES = [
   '--fold-margin-left',
 ];
 
+/**
+ * The part of the fold band inside the viewport. Android reports the hinge in window
+ * coordinates, so after the web view's offset a vertical fold can start above the viewport
+ * (status bar area) and end below it.
+ */
+export function clipToViewport(rect: SegmentRect, viewport: { width: number; height: number }): SegmentRect {
+  const left = Math.min(Math.max(rect.x, 0), viewport.width);
+  const top = Math.min(Math.max(rect.y, 0), viewport.height);
+  const right = Math.max(Math.min(rect.x + rect.width, viewport.width), left);
+  const bottom = Math.max(Math.min(rect.y + rect.height, viewport.height), top);
+  return { x: left, y: top, width: right - left, height: bottom - top };
+}
+
 export function foldCssFor(
   hingeBounds: SegmentRect | undefined,
   hingeOrientation: 'horizontal' | 'vertical' | undefined,
   hingeMargins?: { top: number; right: number; bottom: number; left: number },
+  viewport?: { width: number; height: number },
 ): { variables: Record<string, string>; className: string | null } {
   if (!hingeBounds || !hingeOrientation) return { variables: {}, className: null };
 
+  if (viewport && viewport.width > 0 && viewport.height > 0) {
+    hingeBounds = clipToViewport(hingeBounds, viewport);
+  }
   const margins = hingeMargins ?? { top: 0, right: 0, bottom: 0, left: 0 };
 
   return {
