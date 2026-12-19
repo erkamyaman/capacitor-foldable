@@ -157,6 +157,16 @@ import '@erkamyaman/capacitor-foldable/ionic-tabs-ios26.css';
 
 This one changes every iPhone running your app, which is why it's a separate file.
 
+### Overlays
+
+Alerts, loading indicators, action sheets and card modals are centred on the screen, so with a vertical fold they sit right across the crease. An optional stylesheet moves them into one half:
+
+```typescript
+import '@erkamyaman/capacitor-foldable/ionic-overlays.css';
+```
+
+With a vertical fold they go in the half where reading starts (left in left-to-right layouts, right in right-to-left ones); card modals move only from 768 x 600 up, where Ionic shows them as cards. With a horizontal fold, alerts and loading indicators go above it and action sheets stay below it; a dialog taller than the half scrolls. It keys on `fold-vertical`, `fold-horizontal` and the `--fold-*` variables, so it does nothing without `installFoldablePolyfill()` and a fold.
+
 ## Test on the iPhone Duo simulator
 
 1. Install Xcode 27.1 or later, then open **Settings → Components** and download the **iOS 27.1** simulator. The iOS 27.2 beta simulator doesn't run iPhone Duo.
