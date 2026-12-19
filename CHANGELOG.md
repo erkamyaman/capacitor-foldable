@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Docs: `ionicKeyboard: true` says in the API docs, `iphone-duo.md` and the skill that it stops `keyboardWillShow`, `keyboardDidShow` and `ionKeyboardDidShow` for the whole app, Ionic Angular's `Platform.keyboardDidShow` included, and shows how to listen through `@capacitor/keyboard` instead (#43, #47).
+
 ## 9.1.1 (2026-12-04)
 
 - `installFoldablePolyfill()`: a failed install also removes the classes and CSS variables it already set on `<html>`, so a retry starts clean.

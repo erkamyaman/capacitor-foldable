@@ -60,7 +60,8 @@ test('the documented methods and events exist in the plugin definitions', () => 
     for (const [, name] of text.matchAll(/\bFoldable\.(\w+)\(/g)) {
       assert.ok(name === 'addListener' || methods.has(name), `${path} uses Foldable.${name}()`);
     }
-    for (const [, name] of text.matchAll(/addListener\('(\w+)'/g)) {
+    // `Keyboard.addListener` is @capacitor/keyboard's, not this plugin's.
+    for (const [, name] of text.matchAll(/(?<!Keyboard\.)addListener\('(\w+)'/g)) {
       assert.ok(events.has(name), `${path} listens for ${name}`);
     }
   }
