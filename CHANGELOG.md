@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `ionic-tabs.css`: with the side pill, the safe-area inset is added to `.ion-padding`, `.ion-padding-horizontal` and `.ion-padding-start`/`-end` on `ion-content` instead of replacing it, so a padded page keeps its 16px, and `ion-footer` gets the same inset so full-width footer buttons no longer run under the bar strip (#44).
+
 ## 9.1.1 (2026-12-04)
 
 - `installFoldablePolyfill()`: a failed install also removes the classes and CSS variables it already set on `<html>`, so a retry starts clean.
