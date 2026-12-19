@@ -11,6 +11,7 @@
       "import": "./dist/esm/index.js",
       "require": "./dist/plugin.cjs.js"
     },
+    "./ionic-overlays.css": "./ionic-overlays.css",
     "./ionic-tabs.css": "./ionic-tabs.css",
     "./ionic-tabs-ios26.css": "./ionic-tabs-ios26.css",
     "./package.json": "./package.json"
@@ -21,6 +22,7 @@
     "android/src/main/",
     "dist/",
     "ErkamyamanCapacitorFoldable.podspec",
+    "ionic-overlays.css",
     "ionic-tabs-ios26.css",
     "ionic-tabs.css",
     "ios/Sources",
