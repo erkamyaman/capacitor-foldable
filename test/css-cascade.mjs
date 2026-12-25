@@ -60,8 +60,9 @@ export const parseCss = (text) => {
 };
 
 const parseCompound = (text) => {
-  const compound = { tag: null, classes: [], not: [], attrs: [], dir: null };
-  const pattern = /^([a-zA-Z][\w-]*)|^\.([\w-]+)|^:not\(\.([\w-]+)\)|^:dir\((ltr|rtl)\)|^\[([\w-]+)(?:="?([^\]"]*)"?)?\]/;
+  const compound = { tag: null, classes: [], not: [], without: [], attrs: [], dir: null };
+  const pattern =
+    /^([a-zA-Z][\w-]*)|^\.([\w-]+)|^:not\(\.([\w-]+)\)|^:dir\((ltr|rtl)\)|^\[([\w-]+)(?:="?([^\]"]*)"?)?\]|^:not\(:has\(([\w-]+)\)\)/;
   let rest = text;
   while (rest) {
     const match = pattern.exec(rest);
@@ -70,6 +71,7 @@ const parseCompound = (text) => {
     else if (match[2]) compound.classes.push(match[2]);
     else if (match[3]) compound.not.push(match[3]);
     else if (match[4]) compound.dir = match[4];
+    else if (match[7]) compound.without.push(match[7]);
     else compound.attrs.push([match[5], match[6]]);
     rest = rest.slice(match[0].length);
   }
@@ -85,6 +87,7 @@ const specificity = (compounds) => {
   for (const c of compounds) {
     classes += c.classes.length + c.not.length + c.attrs.length + (c.dir ? 1 : 0);
     if (c.tag) tags += 1;
+    tags += c.without.length;
   }
   return [ids, classes, tags];
 };
@@ -98,6 +101,7 @@ const matchesCompound = (c, el, direction) =>
   (!c.tag || c.tag === el.tag) &&
   c.classes.every((name) => (el.classes ?? []).includes(name)) &&
   c.not.every((name) => !(el.classes ?? []).includes(name)) &&
+  c.without.every((tag) => !(el.has ?? []).includes(tag)) &&
   c.attrs.every(([name, value]) => name in (el.attrs ?? {}) && (value === undefined || el.attrs[name] === value)) &&
   (!c.dir || c.dir === direction);
 
