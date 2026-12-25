@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `installFoldablePolyfill()`: the `--fold-*` band is clipped to the viewport. On Android the hinge comes in window coordinates, so a vertical fold read `--fold-top: -28px` and a `--fold-height` taller than the viewport; they now read `0px` and the viewport height. `getFoldState().hingeBounds` is unchanged (#46).
+
 ## 9.1.1 (2026-12-04)
 
 - `installFoldablePolyfill()`: a failed install also removes the classes and CSS variables it already set on `<html>`, so a retry starts clean.
