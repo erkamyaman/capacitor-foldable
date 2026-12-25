@@ -72,6 +72,21 @@ test('a footer is kept clear of the bar strip too (#44)', () => {
   assert.equal(winner(rules, chain('vertical-bars-leading', 'ltr', 'ion-footer'), 'padding-inline-end'), null);
 });
 
+test('a footer with a toolbar is left to the toolbar, which adds the inset itself', () => {
+  for (const cls of ['vertical-bars-leading', 'vertical-bars-trailing']) {
+    for (const dir of ['ltr', 'rtl']) {
+      for (const classes of [[], ['ion-padding']]) {
+        const footer = [
+          { tag: 'html', classes: ['ios', cls], dir },
+          { tag: 'ion-footer', classes, dir, has: ['ion-toolbar'] },
+        ];
+        assert.equal(winner(rules, footer, 'padding-inline-start'), null);
+        assert.equal(winner(rules, footer, 'padding-inline-end'), null);
+      }
+    }
+  }
+});
+
 test('without a side bar nothing is padded', () => {
   assert.equal(winner(rules, chain('other', 'ltr', 'ion-content', ['ion-padding']), '--padding-start'), null);
   assert.equal(winner(rules, chain('other', 'ltr', 'ion-footer'), 'padding-inline-end'), null);

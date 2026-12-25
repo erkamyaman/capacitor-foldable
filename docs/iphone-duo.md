@@ -133,7 +133,7 @@ Without the plugin, Ionic apps on iPhone Duo can lose their tab bar entirely, as
 
 `ionicKeyboard: true` takes over from Ionic: keyboard events no longer reach it, and the plugin sets a `foldable-keyboard-open` class on `<html>` only while a text field really has the keyboard. `ionic-tabs.css` hides the tab bar with that class. It's off by default because it changes which listeners see the keyboard events: the Keyboard plugin's own `Keyboard.addListener` still gets them, but `keyboardWillShow`, `keyboardDidShow` and `ionKeyboardDidShow` no longer reach any window listener, whenever it was added (only capture listeners registered earlier still run). `keyboardWillHide` is not stopped.
 
-So with `ionicKeyboard: true`, Ionic Angular's `Platform.keyboardDidShow` and `keyboardWillShow` never fire, nor does any `window.addEventListener('keyboardDidShow', ...)`. Code that reacts to the keyboard, such as a chat screen that scrolls to the latest message, should listen through `@capacitor/keyboard`, whose own listeners are not stopped:
+So with `ionicKeyboard: true`, Ionic Angular's `Platform.keyboardDidShow` never fires, nor does any `window.addEventListener('keyboardDidShow', ...)`. Code that reacts to the keyboard, such as a chat screen that scrolls to the latest message, should listen through `@capacitor/keyboard`, whose own listeners are not stopped:
 
 ```ts
 import { Keyboard } from '@capacitor/keyboard';
