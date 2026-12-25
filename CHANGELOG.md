@@ -6,6 +6,7 @@
 - `ionic-tabs.css`: with the side pill, the safe-area inset is added to `.ion-padding`, `.ion-padding-horizontal` and `.ion-padding-start`/`-end` on `ion-content` instead of replacing it, so a padded page keeps its 16px, and `ion-footer` gets the same inset so full-width footer buttons no longer run under the bar strip (#44).
 - Docs: `ionicKeyboard: true` says in the API docs, `iphone-duo.md` and the skill that it stops `keyboardWillShow`, `keyboardDidShow` and `ionKeyboardDidShow` for the whole app, Ionic Angular's `Platform.keyboardDidShow` included, and shows how to listen through `@capacitor/keyboard` instead (#43, #47).
 - Docs: the README and the docs site say under the install table that Capacitor 8 and 7 apps need the `latest-8` or `latest-7` tag, since a plain `npm install` gets the Capacitor 9 line without an error (#42).
+- New optional `ionic-overlays.css` keeps Ionic's centred overlays out of the fold: with a vertical fold, alerts, loading indicators, action sheets and card modals (from 768 x 600 up) go in the half where reading starts, mirrored in right-to-left layouts; with a horizontal fold, alerts and loading indicators go above it and action sheets below it (#45).
 
 ## 9.1.1 (2026-12-04)
 

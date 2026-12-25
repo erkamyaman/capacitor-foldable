@@ -1,0 +1,80 @@
+/* Optional: keeps Ionic's centred overlays (alerts, loading indicators, action
+   sheets and card modals) out of the fold. Import it next to ionic-tabs.css. It
+   keys on the fold-vertical and fold-horizontal classes and the --fold-* variables
+   that installFoldablePolyfill() sets, so it does nothing without a fold.
+
+   Vertical fold: overlays go in the half where the reading direction starts, the
+   left one in left-to-right layouts and the right one in right-to-left layouts.
+   Horizontal fold: alerts and loading indicators go in the top half, and an action
+   sheet stays in the bottom half. A dialog taller than the half scrolls inside it. */
+
+/* A flex-centred wrapper is centred in what is left after the margin, so a margin
+   the width of the other half centres it in this one. The overlay's host and
+   backdrop still cover the whole screen. */
+.fold-vertical ion-alert .alert-wrapper,
+.fold-vertical ion-loading .loading-wrapper {
+  max-width: min(var(--max-width, 100vw), calc(var(--fold-left) - 2rem));
+  margin-right: calc(100vw - var(--fold-left));
+}
+
+.fold-vertical:dir(rtl) ion-alert .alert-wrapper,
+.fold-vertical:dir(rtl) ion-loading .loading-wrapper {
+  max-width: min(var(--max-width, 100vw), calc(100vw - var(--fold-left) - var(--fold-width) - 2rem));
+  margin-right: 0;
+  margin-left: calc(var(--fold-left) + var(--fold-width));
+}
+
+.fold-vertical ion-action-sheet {
+  --max-width: min(500px, calc(var(--fold-left) - 2rem));
+}
+
+.fold-vertical ion-action-sheet .action-sheet-wrapper {
+  margin-left: calc((var(--fold-left) - var(--max-width)) / 2);
+  margin-right: auto;
+}
+
+.fold-vertical:dir(rtl) ion-action-sheet {
+  --max-width: min(500px, calc(100vw - var(--fold-left) - var(--fold-width) - 2rem));
+}
+
+.fold-vertical:dir(rtl) ion-action-sheet .action-sheet-wrapper {
+  margin-left: auto;
+  margin-right: calc((100vw - var(--fold-left) - var(--fold-width) - var(--max-width)) / 2);
+}
+
+/* Ionic shows a modal that is not a sheet as a centred card from 768 x 600 up,
+   which the iPhone Duo inner display reaches in landscape. The !important beats
+   app rules like `ion-modal#settings { --width: 95% }`. */
+@media (min-width: 768px) and (min-height: 600px) {
+  .fold-vertical ion-modal:not(.modal-sheet) {
+    --max-width: calc(var(--fold-left) - 2rem) !important;
+  }
+
+  .fold-vertical ion-modal:not(.modal-sheet)::part(content) {
+    margin-right: calc(100vw - var(--fold-left));
+  }
+
+  .fold-vertical:dir(rtl) ion-modal:not(.modal-sheet) {
+    --max-width: calc(100vw - var(--fold-left) - var(--fold-width) - 2rem) !important;
+  }
+
+  .fold-vertical:dir(rtl) ion-modal:not(.modal-sheet)::part(content) {
+    margin-right: 0;
+    margin-left: calc(var(--fold-left) + var(--fold-width));
+  }
+}
+
+.fold-horizontal ion-alert .alert-wrapper,
+.fold-horizontal ion-loading .loading-wrapper {
+  max-height: calc(var(--fold-top) - var(--ion-safe-area-top, 0px) - 2rem);
+  margin-top: var(--ion-safe-area-top, 0px);
+  margin-bottom: calc(100vh - var(--fold-top));
+}
+
+.fold-horizontal ion-alert .alert-wrapper {
+  overflow-y: auto;
+}
+
+.fold-horizontal ion-action-sheet .action-sheet-container {
+  max-height: calc(100vh - var(--fold-top) - max(12px, var(--fold-height)) - 1rem) !important;
+}
