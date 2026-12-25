@@ -3,6 +3,7 @@
 ## Unreleased
 
 - `installFoldablePolyfill()`: the `--fold-*` band is clipped to the viewport. On Android the hinge comes in window coordinates, so a vertical fold read `--fold-top: -28px` and a `--fold-height` taller than the viewport; they now read `0px` and the viewport height. `getFoldState().hingeBounds` is unchanged (#46).
+- `ionic-tabs.css`: with the side pill, the safe-area inset is added to `.ion-padding`, `.ion-padding-horizontal` and `.ion-padding-start`/`-end` on `ion-content` instead of replacing it, so a padded page keeps its 16px, and `ion-footer` gets the same inset so full-width footer buttons no longer run under the bar strip (#44).
 
 ## 9.1.1 (2026-12-04)
 
