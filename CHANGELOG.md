@@ -1,5 +1,12 @@
 # Changelog
 
+## 8.7.0 (2026-12-25)
+
+- `installFoldablePolyfill()`: the `--fold-*` band is clipped to the viewport. On Android the hinge comes in window coordinates, so a vertical fold read `--fold-top: -28px` and a `--fold-height` taller than the viewport; they now read `0px` and the viewport height. `getFoldState().hingeBounds` is unchanged (#46).
+- `ionic-tabs.css`: with the side pill, the safe-area inset is added to `.ion-padding`, `.ion-padding-horizontal` and `.ion-padding-start`/`-end` on `ion-content` instead of replacing it, so a padded page keeps its 16px, and an `ion-footer` without a toolbar gets the same inset so full-width footer buttons no longer run under the bar strip (#44).
+- Docs: `ionicKeyboard: true` says in the API docs, `iphone-duo.md` and the skill that it stops `keyboardWillShow`, `keyboardDidShow` and `ionKeyboardDidShow` for the whole app, Ionic Angular's `Platform.keyboardDidShow` included, and shows how to listen through `@capacitor/keyboard` instead (#43, #47).
+- New optional `ionic-overlays.css` keeps Ionic's centred overlays out of the fold: with a vertical fold, alerts, loading indicators, action sheets and card modals (from 768 x 600 up) go in the half where reading starts, mirrored in right-to-left layouts; with a horizontal fold, alerts and loading indicators go above it and action sheets below it (#45).
+
 ## 8.6.1 (2026-12-04)
 
 - **A whole-repository audit for bugs that hide in state.** Every file was read for implicit state machines, in the way Tobi Lütke describes: list the machines, model the risky ones in TLA+, and check the model against the code. The models were checked with [everystate](https://github.com/mattzcarey/everystate) by @mattzcarey, and most fixes below come with a test that failed before it. The native Android and iOS changes could not be built or run here. Backported from 9.0.2, the fixes that apply to Capacitor 8. No API changes.
