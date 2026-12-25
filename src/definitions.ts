@@ -239,6 +239,12 @@ export interface FoldablePolyfillOptions {
    * when a text field really has the keyboard. `ionic-tabs.css` hides the tab
    * bar with it.
    *
+   * This applies to the whole app: `keyboardWillShow`, `keyboardDidShow` and
+   * `ionKeyboardDidShow` stop reaching window listeners, including Ionic
+   * Angular's `Platform.keyboardDidShow`. Listen with
+   * `Keyboard.addListener('keyboardDidShow', ...)` from `@capacitor/keyboard`
+   * instead; those listeners still run.
+   *
    * @default false
    * @since 8.0.2
    */
