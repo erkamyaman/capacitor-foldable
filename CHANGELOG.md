@@ -1,5 +1,9 @@
 # Changelog
 
+## 9.2.1 (2026-12-30)
+
+- `installFoldablePolyfill({ ionicKeyboard: true })` lets `keyboardDidShow` and `ionKeyboardDidShow` through while a text field is focused, so Ionic Angular's `Platform.keyboardDidShow` and window listeners work again. Only `keyboardWillShow`, which Ionic's tab bar listens to, is always stopped, along with the show events a fold sends with nothing focused (#43, #47).
+
 ## 9.2.0 (2026-12-25)
 
 - `installFoldablePolyfill()`: the `--fold-*` band is clipped to the viewport. On Android the hinge comes in window coordinates, so a vertical fold read `--fold-top: -28px` and a `--fold-height` taller than the viewport; they now read `0px` and the viewport height. `getFoldState().hingeBounds` is unchanged (#46).
