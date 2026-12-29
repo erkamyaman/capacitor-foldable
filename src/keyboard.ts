@@ -18,8 +18,9 @@ export function takeOverKeyboard(target: EventTarget, doc: KeyboardDocument): vo
     target.addEventListener(
       name,
       (event) => {
-        event.stopImmediatePropagation();
-        if (isEditing(doc.activeElement)) classes.add(KEYBOARD_CLASS);
+        const editing = isEditing(doc.activeElement);
+        if (!editing || name === 'keyboardWillShow') event.stopImmediatePropagation();
+        if (editing) classes.add(KEYBOARD_CLASS);
       },
       true,
     );
