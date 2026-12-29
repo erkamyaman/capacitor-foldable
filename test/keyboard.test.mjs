@@ -25,6 +25,7 @@ test('a keyboard with no focused field is ignored and never reaches later listen
   const { classes, target, reached } = setup();
 
   target.dispatchEvent(new Event('keyboardWillShow'));
+  target.dispatchEvent(new Event('keyboardDidShow'));
   target.dispatchEvent(new Event('ionKeyboardDidShow'));
 
   assert.equal(classes.has(KEYBOARD_CLASS), false);
@@ -42,6 +43,17 @@ test('a keyboard for a focused field sets the class until it hides', () => {
   target.dispatchEvent(new Event('keyboardWillHide'));
   assert.equal(classes.has(KEYBOARD_CLASS), false);
   assert.deepEqual(reached, ['keyboardWillHide']);
+});
+
+test('with a focused field only keyboardWillShow is kept from later listeners (#43)', () => {
+  const { doc, target, reached } = setup();
+  doc.activeElement = { tagName: 'INPUT', isContentEditable: false };
+
+  target.dispatchEvent(new Event('keyboardWillShow'));
+  target.dispatchEvent(new Event('keyboardDidShow'));
+  target.dispatchEvent(new Event('ionKeyboardDidShow'));
+
+  assert.deepEqual(reached, ['keyboardDidShow', 'ionKeyboardDidShow']);
 });
 
 test('contenteditable counts as a focused field', () => {

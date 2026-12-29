@@ -49,14 +49,13 @@ await installFoldablePolyfill({ ionicKeyboard: true });
 
 Call it once at startup with every option you want. If the app already installed the polyfill without the option, a later call that asks for `ionicKeyboard` still takes the keyboard over, once.
 
-It swallows Capacitor's raw keyboard events in the capture phase and puts a `foldable-keyboard-open` class on `<html>` only when something is genuinely focused. That class does nothing on its own: `ionic-tabs.css` carries the rule that hides the bar while the keyboard is up, so take both or neither. The `ios26` stylesheet does not carry that rule. Off by default, since it takes over those events. With it on, `keyboardWillShow`, `keyboardDidShow` and `ionKeyboardDidShow` never reach window listeners, so Ionic Angular's `Platform.keyboardDidShow` stays silent too. Move code that reacts to the keyboard onto `@capacitor/keyboard`, which still gets every event:
+It swallows `keyboardWillShow`, the event Ionic's tab bar listens to, in the capture phase and puts a `foldable-keyboard-open` class on `<html>` only when something is genuinely focused. That class does nothing on its own: `ionic-tabs.css` carries the rule that hides the bar while the keyboard is up, so take both or neither. The `ios26` stylesheet does not carry that rule. Off by default, since it changes which events window listeners get. `keyboardDidShow` and `ionKeyboardDidShow` still arrive when a text field is focused, so Ionic Angular's `Platform.keyboardDidShow` works; the ones a fold sends with nothing focused are stopped. Move code that needs `keyboardWillShow` onto `@capacitor/keyboard`, which still gets every event:
 
 ```ts
 import { Keyboard } from '@capacitor/keyboard';
 
-// Instead of platform.keyboardDidShow.subscribe(...) or
-// window.addEventListener('keyboardDidShow', ...):
-const handle = await Keyboard.addListener('keyboardDidShow', () => scrollToLatestMessage());
+// Instead of window.addEventListener('keyboardWillShow', ...):
+const handle = await Keyboard.addListener('keyboardWillShow', () => scrollToLatestMessage());
 // when the page goes away:
 await handle.remove();
 ```

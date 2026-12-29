@@ -131,16 +131,19 @@ Without the plugin, Ionic apps on iPhone Duo can lose their tab bar entirely, as
 - iPhone Duo sends a "keyboard will show" event on every fold, with no text field focused. Ionic hides the tab bar while the keyboard is open, so folding hides it.
 - When the keyboard closes, Ionic waits for the window to return to the height it had when the keyboard first opened. Type on the outer display (678 pt tall), then close the keyboard on the inner display (669 pt tall), and that never happens, so the tab bar stays hidden until you fold back.
 
-`ionicKeyboard: true` takes over from Ionic: keyboard events no longer reach it, and the plugin sets a `foldable-keyboard-open` class on `<html>` only while a text field really has the keyboard. `ionic-tabs.css` hides the tab bar with that class. It's off by default because it changes which listeners see the keyboard events: the Keyboard plugin's own `Keyboard.addListener` still gets them, but `keyboardWillShow`, `keyboardDidShow` and `ionKeyboardDidShow` no longer reach any window listener, whenever it was added (only capture listeners registered earlier still run). `keyboardWillHide` is not stopped.
+`ionicKeyboard: true` takes over from Ionic: `keyboardWillShow`, the event its tab bar listens to, no longer reaches it, and the plugin sets a `foldable-keyboard-open` class on `<html>` only while a text field really has the keyboard. `ionic-tabs.css` hides the tab bar with that class. It's off by default because it changes which window listeners see the keyboard events:
 
-So with `ionicKeyboard: true`, Ionic Angular's `Platform.keyboardDidShow` never fires, nor does any `window.addEventListener('keyboardDidShow', ...)`. Code that reacts to the keyboard, such as a chat screen that scrolls to the latest message, should listen through `@capacitor/keyboard`, whose own listeners are not stopped:
+- `keyboardWillShow` never reaches a window listener, whenever it was added (only capture listeners registered earlier still run).
+- `keyboardDidShow` and `ionKeyboardDidShow` arrive when a text field is focused, so Ionic Angular's `Platform.keyboardDidShow` works. The ones a fold sends, with no field focused, are stopped.
+- `keyboardWillHide` and `keyboardDidHide` are not stopped.
+
+Code that needs `keyboardWillShow` should listen through `@capacitor/keyboard`, whose own listeners get every event:
 
 ```ts
 import { Keyboard } from '@capacitor/keyboard';
 
-// Instead of platform.keyboardDidShow.subscribe(...) or
-// window.addEventListener('keyboardDidShow', ...):
-const handle = await Keyboard.addListener('keyboardDidShow', () => scrollToLatestMessage());
+// Instead of window.addEventListener('keyboardWillShow', ...):
+const handle = await Keyboard.addListener('keyboardWillShow', () => scrollToLatestMessage());
 // when the page goes away:
 await handle.remove();
 ```

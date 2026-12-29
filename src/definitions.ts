@@ -234,16 +234,16 @@ export interface FoldablePolyfillOptions {
    * Take over hiding Ionic's tab bar while the keyboard is open. iPhone Duo
    * reports a keyboard on every fold, and Ionic waits for the window to return
    * to the height it had when the keyboard first opened, so its tab bar can
-   * disappear until the device is folded back. With this on, the keyboard events
-   * never reach Ionic, and a `foldable-keyboard-open` class on `<html>` marks
-   * when a text field really has the keyboard. `ionic-tabs.css` hides the tab
-   * bar with it.
+   * disappear until the device is folded back. With this on, the event Ionic's
+   * tab bar listens to never reaches it, and a `foldable-keyboard-open` class on
+   * `<html>` marks when a text field really has the keyboard. `ionic-tabs.css`
+   * hides the tab bar with it.
    *
-   * This applies to the whole app: `keyboardWillShow`, `keyboardDidShow` and
-   * `ionKeyboardDidShow` stop reaching window listeners, including Ionic
-   * Angular's `Platform.keyboardDidShow`. Listen with
-   * `Keyboard.addListener('keyboardDidShow', ...)` from `@capacitor/keyboard`
-   * instead; those listeners still run.
+   * `keyboardWillShow` stops reaching window listeners for the whole app.
+   * `keyboardDidShow` and `ionKeyboardDidShow`, and so Ionic Angular's
+   * `Platform.keyboardDidShow`, are only stopped when no text field is focused,
+   * as on a fold. `Keyboard.addListener()` from `@capacitor/keyboard` still
+   * gets every event.
    *
    * @default false
    * @since 8.0.2
