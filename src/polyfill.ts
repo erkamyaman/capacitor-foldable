@@ -86,7 +86,7 @@ async function run(plugin: FoldablePlugin, undo: (() => unknown)[]): Promise<voi
   let cameras: NonNullable<FoldState['cameraBounds']> = [];
   const currentSegments = () => splitViewport(fold, window.innerWidth, window.innerHeight);
 
-  if (!('Viewport' in window)) {
+  if (!('Viewport' in window) && !('viewport' in window)) {
     Object.defineProperty(window, 'viewport', {
       configurable: true,
       value: {
@@ -95,11 +95,17 @@ async function run(plugin: FoldablePlugin, undo: (() => unknown)[]): Promise<voi
         },
       },
     });
+    undo.push(() => {
+      Reflect.deleteProperty(window, 'viewport');
+    });
   }
 
-  const posture = 'DevicePosture' in window ? null : new DevicePosturePolyfill();
+  const posture = 'DevicePosture' in window || 'devicePosture' in navigator ? null : new DevicePosturePolyfill();
   if (posture) {
     Object.defineProperty(navigator, 'devicePosture', { configurable: true, value: posture });
+    undo.push(() => {
+      Reflect.deleteProperty(navigator, 'devicePosture');
+    });
   }
 
   const root = document.documentElement;

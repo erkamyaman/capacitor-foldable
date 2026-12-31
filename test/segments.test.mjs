@@ -62,3 +62,15 @@ test('tolerates one pixel of rounding where the hinge meets the edges', () => {
     { x: 400, y: 0, width: 400, height: HEIGHT },
   ]);
 });
+
+test('returns the whole viewport when hingeOrientation is missing or viewport is non-positive', () => {
+  const missingOrientation = {
+    state: 'half-opened',
+    isSeparating: true,
+    hingeBounds: { x: 0, y: 290, width: WIDTH, height: 20 },
+  };
+  assert.deepEqual(splitViewport(missingOrientation, WIDTH, HEIGHT), whole);
+  assert.deepEqual(splitViewport(verticalFold({ x: 400, y: 0, width: 0, height: HEIGHT }), 0, HEIGHT), [
+    { x: 0, y: 0, width: 0, height: HEIGHT },
+  ]);
+});

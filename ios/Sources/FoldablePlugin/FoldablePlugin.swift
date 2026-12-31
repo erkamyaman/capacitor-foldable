@@ -45,6 +45,9 @@ public class FoldablePlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     deinit {
+        foldingWorkItem?.cancel()
+        barPlacementWorkItems.forEach { $0.cancel() }
+        layoutWorkItems.forEach { $0.cancel() }
         if let orientationObserver = orientationObserver {
             NotificationCenter.default.removeObserver(orientationObserver)
             UIDevice.current.endGeneratingDeviceOrientationNotifications()
@@ -84,7 +87,8 @@ public class FoldablePlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func getReservedRegions(_ call: CAPPluginCall) {
-        DispatchQueue.main.async {
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
             self.observeChanges()
             call.resolve(self.implementation.getReservedRegions(in: self.bridge?.viewController?.view))
         }

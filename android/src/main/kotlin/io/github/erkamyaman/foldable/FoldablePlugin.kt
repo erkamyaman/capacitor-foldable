@@ -2,7 +2,7 @@ package io.github.erkamyaman.foldable
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.net.Uri
+import android.view.View
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
+import java.net.URI
 import java.net.URL
 
 @CapacitorPlugin(name = "Foldable")
@@ -43,6 +44,7 @@ class FoldablePlugin : Plugin() {
     private var isFolding = false
     @Volatile private var lastKnownAngle: Float? = null
     private var lastSizeClass: SizeClass? = null
+    private var sizeClassLayoutListener: View.OnLayoutChangeListener? = null
     @Volatile private var lastDisplayModes: DisplayModeStatuses? = null
 
     override fun load() {
@@ -53,7 +55,9 @@ class FoldablePlugin : Plugin() {
         this.displayModes = displayModes
 
         lastSizeClass = implementation.sizeClass()
-        bridge.webView.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> notifySizeClassIfChanged() }
+        val layoutListener = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> notifySizeClassIfChanged() }
+        sizeClassLayoutListener = layoutListener
+        bridge.webView.addOnLayoutChangeListener(layoutListener)
 
         val owner = activity as? LifecycleOwner ?: return
         scope.launch {
@@ -77,6 +81,8 @@ class FoldablePlugin : Plugin() {
     }
 
     override fun handleOnDestroy() {
+        sizeClassLayoutListener?.let { bridge?.webView?.removeOnLayoutChangeListener(it) }
+        sizeClassLayoutListener = null
         displayModes?.stopRearDisplay()
         displayModes?.stopDualScreen()
         scope.cancel()
@@ -312,30 +318,9 @@ class FoldablePlugin : Plugin() {
      * The page on the other display shares the app's web view profile, so it is
      * kept to the app's own origin: anything else is refused rather than loaded.
      */
-    private fun resolveUrl(url: String): String? {
-        if (url.startsWith("//")) return null
+    private fun resolveUrl(url: String): String? = resolveDualScreenUrl(url, bridge.appUrl)
 
-        val scheme = Uri.parse(url).scheme
-        if (scheme == null) return URL(URL(bridge.appUrl), url).toString().takeIf(::isAppUrl)
-        if (!scheme.equals("http", true) && !scheme.equals("https", true) && scheme != "data") return null
-
-        return url.takeIf { scheme == "data" || isAppUrl(it) }
-    }
-
-    private fun isAppUrl(url: String): Boolean {
-        val app = Uri.parse(bridge.appUrl)
-        val target = Uri.parse(url)
-        return target.scheme.equals(app.scheme, true) &&
-            target.host.equals(app.host, true) &&
-            portOf(target) == portOf(app)
-    }
-
-    private fun portOf(uri: Uri): Int = when {
-        uri.port != -1 -> uri.port
-        uri.scheme.equals("https", true) -> 443
-        uri.scheme.equals("http", true) -> 80
-        else -> -1
-    }
+    private fun isAppUrl(url: String): Boolean = isSameAppOrigin(url, bridge.appUrl)
 
     private inner class Settle(private val call: PluginCall, private val mode: String) {
         private var settled = false
@@ -396,4 +381,58 @@ class FoldablePlugin : Plugin() {
         const val SIZE_CLASS_CHANGE = "sizeClassChange"
         const val DISPLAY_MODE_CHANGE = "displayModeChange"
     }
+}
+
+private fun hasUnsafeUrlCharacters(url: String): Boolean =
+    url.any { it == '\\' || it <= ' ' || it == '\u007f' }
+
+internal fun resolveDualScreenUrl(url: String, appUrl: String?): String? {
+    if (url.isEmpty()) return null
+
+    if (url.regionMatches(0, "data:", 0, 5, ignoreCase = true)) {
+        return if (url.any { it == '\r' || it == '\n' || it == '\u0000' }) null else url
+    }
+
+    if (hasUnsafeUrlCharacters(url) || url.startsWith("//")) return null
+
+    val baseUrl = appUrl?.takeIf { it.isNotEmpty() } ?: return null
+    val colon = url.indexOf(':')
+    val firstDelim = listOf(url.indexOf('/'), url.indexOf('?'), url.indexOf('#'))
+        .filter { it >= 0 }
+        .minOrNull() ?: url.length
+    val hasScheme = colon in 1 until firstDelim
+
+    if (!hasScheme) {
+        val resolved = runCatching { URL(URL(baseUrl), url).toString() }.getOrNull() ?: return null
+        return resolved.takeIf { isSameAppOrigin(it, baseUrl) }
+    }
+
+    val scheme = url.substring(0, colon)
+    if (!scheme.equals("http", true) && !scheme.equals("https", true)) return null
+
+    return url.takeIf { isSameAppOrigin(it, baseUrl) }
+}
+
+internal fun isSameAppOrigin(url: String, appUrl: String?): Boolean {
+    if (url.isEmpty() || hasUnsafeUrlCharacters(url)) return false
+    val baseUrl = appUrl?.takeIf { it.isNotEmpty() } ?: return false
+
+    val app = runCatching { URI(baseUrl) }.getOrNull() ?: return false
+    val target = runCatching { URI(url) }.getOrNull() ?: return false
+    val appScheme = app.scheme?.takeIf { it.isNotEmpty() } ?: return false
+    val targetScheme = target.scheme?.takeIf { it.isNotEmpty() } ?: return false
+    val appHost = app.host?.takeIf { it.isNotEmpty() } ?: return false
+    val targetHost = target.host?.takeIf { it.isNotEmpty() } ?: return false
+    if (target.rawUserInfo != null) return false
+
+    return targetScheme.equals(appScheme, ignoreCase = true) &&
+        targetHost.equals(appHost, ignoreCase = true) &&
+        portOf(target) == portOf(app)
+}
+
+private fun portOf(uri: URI): Int = when {
+    uri.port != -1 -> uri.port
+    uri.scheme.equals("https", true) -> 443
+    uri.scheme.equals("http", true) -> 80
+    else -> -1
 }
