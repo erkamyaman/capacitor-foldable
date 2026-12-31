@@ -41,7 +41,9 @@ import { Foldable, installFoldablePolyfill } from '@erkamyaman/capacitor-foldabl
 await installFoldablePolyfill();
 ```
 
-Whenever the device reports a fold, that sets `--fold-left`, `--fold-top`, `--fold-width`, `--fold-height` and `--fold-margin-*` on `<html>`, and adds `fold-vertical` or `fold-horizontal`. It also sets the `vertical-bars-*` classes the Ionic stylesheet needs, and fills in the standard Viewport Segments and Device Posture APIs. Android's WebView turns both off, and Safari 27.1 has them behind an off-by-default flag that only Safari can set, so a Capacitor web view gets neither. The polyfill stands aside if it ever finds them already there.
+Whenever the device reports a fold, that sets `--fold-left`, `--fold-top`, `--fold-width`, `--fold-height` and `--fold-margin-*` on `<html>`, and adds `fold-vertical` or `fold-horizontal`. It also sets the `vertical-bars-*` classes the Ionic stylesheet needs, and fills in the standard Viewport Segments and Device Posture APIs. Android's WebView turns both off, and Safari 27.1 has them behind an off-by-default flag that only Safari can set, so a Capacitor web view gets neither. The polyfill stands aside if the web view itself ever enables them.
+
+Capacitor 9.2 and later has its own polyfill for those two APIs, on by default. When the app calls `installFoldablePolyfill()`, set `displayFeatures.polyfill` to `false` in the Capacitor config and run `npx cap sync`; otherwise both write the same `--viewport-segment-*` variables, with different numbers on iPhone Duo. If the app only needs posture and segments, Capacitor's own is enough. Everything else here (`--fold-*`, hinge angle, size classes, bar placement, the Ionic stylesheets) comes from this plugin.
 
 Prefer the `--fold-*` variables over the polyfilled segment variables for layout: the segments only split when the fold actually separates the window, which on iPhone Duo means half open, while the fold variables are there when it is open flat too.
 

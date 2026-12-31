@@ -58,7 +58,23 @@ Foldable.addListener('foldStateChange', ({ posture }) => {
 });
 ```
 
-Prefer CSS? Call `installFoldablePolyfill()` once at startup, with every option you want. It fills in the Device Posture and Viewport Segments APIs that Capacitor's web views turn off, and sets `--fold-*` variables and classes on `<html>`. Using `ion-tabs`? `import '@erkamyaman/capacitor-foldable/ionic-tabs.css'`.
+Prefer CSS? Call `installFoldablePolyfill()` once at startup, with every option you want. It sets `--fold-*` variables and classes on `<html>`, and fills in the Device Posture and Viewport Segments APIs that Capacitor's web views turn off. Using `ion-tabs`? `import '@erkamyaman/capacitor-foldable/ionic-tabs.css'`.
+
+## Capacitor's own polyfill
+
+Capacitor 9.2 and later fills in the Device Posture and Viewport Segments APIs by itself. If a two-pane CSS layout is all you need, that may be enough. This plugin adds the rest:
+
+| | Capacitor 9.2+ | This plugin |
+| --- | --- | --- |
+| `navigator.devicePosture`, `window.viewport.segments`, `--viewport-segment-*` | Yes | Yes |
+| Fold position while the phone is flat (`--fold-*`, `hingeBounds`) | No | Yes |
+| Hinge angle and folding events | No | Yes |
+| Size classes, bar placement, camera positions | No | Yes |
+| Rear display and dual screen (Android) | No | Yes |
+| Stylesheets for Ionic tabs and overlays | No | Yes |
+| Capacitor 8 and 7 | No | Yes |
+
+If you call `installFoldablePolyfill()` on Capacitor 9.2 or later, [turn Capacitor's polyfill off](https://erkamyaman.github.io/capacitor-foldable/examples.html#with-capacitors-own-polyfill) so the two don't write the same CSS variables.
 
 **Everything else is in the [documentation](https://erkamyaman.github.io/capacitor-foldable/).**
 

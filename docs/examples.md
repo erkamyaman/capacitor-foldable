@@ -68,6 +68,22 @@ Every `env(viewport-segment-*)` value (`top`, `left`, `bottom`, `right`, `width`
 
 The JavaScript APIs step aside once a web view enables them natively. On iOS the polyfill reports the fold on iPhone Duo (iOS 27.1 or later) and an unfolded device everywhere else.
 
+### With Capacitor's own polyfill
+
+Capacitor 9.2 and later has its own polyfill for the same two APIs, on by default. When you call `installFoldablePolyfill()`, turn Capacitor's off in `capacitor.config.json` and run `npx cap sync`:
+
+```json
+{
+  "displayFeatures": {
+    "polyfill": false
+  }
+}
+```
+
+With both on, nothing breaks, but both write the same `--viewport-segment-*` variables and the last one to write wins. They also measure the fold differently on iPhone Duo: this plugin leaves the 20 points the system keeps clear on each side of the crease out of both segments, while Capacitor's segments meet at the crease.
+
+If you only call `Foldable` methods and never install this plugin's polyfill, leave Capacitor's on.
+
 ## Good to know
 
 - `window.viewport.segments` has no change event of its own. Read it again on the `devicePosture` `change` event and on `resize`.

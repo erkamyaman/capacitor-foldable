@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Docs: Capacitor 9.2 has its own Device Posture and Viewport Segments polyfill. The README and docs say what this plugin adds to it, and to set `displayFeatures.polyfill` to `false` when using `installFoldablePolyfill()`.
+
 ## 9.2.1 (2026-12-30)
 
 - `installFoldablePolyfill({ ionicKeyboard: true })` lets `keyboardDidShow` and `ionKeyboardDidShow` through while a text field is focused, so Ionic Angular's `Platform.keyboardDidShow` and window listeners work again. Only `keyboardWillShow`, which Ionic's tab bar listens to, is always stopped, along with the show events a fold sends with nothing focused (#43, #47).

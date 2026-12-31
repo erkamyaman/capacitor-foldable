@@ -294,6 +294,11 @@ Foldable.addListener('foldStateChange', ({ posture }) =&gt; {
           27.1 keeps them behind a flag an app can't set. <code>installFoldablePolyfill()</code> fills them in from the
           native fold state and mirrors the CSS features on <code>&lt;html&gt;</code>.
         </p>
+        <p>
+          Capacitor 9.2 and later fills in the same two APIs by itself. This plugin adds the fold position while the
+          phone is flat, the bar classes, the hinge angle, size classes and Capacitor 8 support. Using both?
+          <a href="examples.html#with-capacitors-own-polyfill">Turn Capacitor's off</a>.
+        </p>
         <pre><code>import { installFoldablePolyfill } from '@erkamyaman/capacitor-foldable';
 
 await installFoldablePolyfill();
@@ -452,6 +457,8 @@ Steps:
    and variables on &lt;html&gt;: .device-posture-folded,
    .horizontal-viewport-segments-2, --fold-left, --fold-width,
    .vertical-bars-leading / .vertical-bars-trailing.
+   On Capacitor 9.2 or later, also set displayFeatures.polyfill to false in
+   the Capacitor config, so Capacitor's own polyfill doesn't compete.
 3. Keep interactive content out of the fold: when the view is split in two,
    lay out each half from --fold-left and --fold-width (or the viewport
    segments) instead of centering across the crease.
