@@ -59,11 +59,11 @@ final class RuntimeFoldSource: @preconcurrency FoldSource {
                 onChange()
             }
         }
-        let allocated = interactionClass.perform(Selector(("alloc")))?.takeUnretainedValue() as? NSObject
-        let interaction = allocated?
-            .perform(Selector(("initWithUpdateHandler:")), with: handler)?
-            .takeUnretainedValue() as? NSObject
-        guard let interaction = interaction else { return }
+        guard let allocated = interactionClass.perform(Selector(("alloc"))),
+              let interaction = (allocated.takeUnretainedValue() as? NSObject)?
+                  .perform(Selector(("initWithUpdateHandler:")), with: handler)?
+                  .takeRetainedValue() as? NSObject
+        else { return }
 
         view.perform(Selector(("addInteraction:")), with: interaction)
         self.interaction = interaction

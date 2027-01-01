@@ -13,7 +13,7 @@ export function splitViewport(fold: FoldState | null, width: number, height: num
   const whole = [{ x: 0, y: 0, width, height }];
 
   const hinge = fold?.hingeBounds;
-  if (!fold?.isSeparating || !hinge) return whole;
+  if (!fold?.isSeparating || !hinge || width <= 0 || height <= 0) return whole;
 
   if (fold.hingeOrientation === 'vertical') {
     const right = hinge.x + hinge.width;
@@ -25,6 +25,8 @@ export function splitViewport(fold: FoldState | null, width: number, height: num
       { x: right, y: 0, width: width - right, height },
     ];
   }
+
+  if (fold.hingeOrientation !== 'horizontal') return whole;
 
   const bottom = hinge.y + hinge.height;
   const spansWidth = hinge.x <= EDGE_TOLERANCE && hinge.x + hinge.width >= width - EDGE_TOLERANCE;

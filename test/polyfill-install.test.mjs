@@ -194,3 +194,26 @@ test('the camera on the outer display still lifts the side tab bar', async () =>
 
   assert.equal(h.variables.get('--vertical-tab-bar-bottom'), '61px');
 });
+
+test('a failed install rolls back polyfilled window.viewport and navigator.devicePosture', async () => {
+  delete globalThis.navigator.devicePosture;
+  const h = await boot();
+  h.plugin.getFoldState = async () => {
+    throw new Error('bridge not ready');
+  };
+
+  await assert.rejects(h.mod.install(h.plugin), /bridge not ready/);
+
+  assert.equal('viewport' in h.win, false);
+  assert.equal('devicePosture' in globalThis.navigator, false);
+});
+
+test('install does not overwrite pre-existing non-configurable window.viewport or navigator.devicePosture', async () => {
+  const existingViewport = { segments: [] };
+  const h = await boot();
+  Object.defineProperty(h.win, 'viewport', { configurable: false, value: existingViewport });
+
+  await h.mod.install(h.plugin);
+
+  assert.equal(h.win.viewport, existingViewport);
+});
